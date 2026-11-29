@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="676" viewBox="0 0 980 676" role="img" aria-labelledby="title desc">
+<title id="title">Groupstem PanelNet: 分组编码、时间递推、资产注意力</title><desc id="desc">从四维面板开始，先分组投影特征，再用 GRU 聚合各资产时间轴，随后用 Transformer 交换当期资产间的信息，最后结合截面均值输出每只资产的预测</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52647b"/></marker></defs>
+<rect width="980" height="676" fill="#fff"/>
+<g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15">
+<text x="42" y="36" font-size="20" fill="#162c45" font-weight="600">Groupstem PanelNet：数据维度与信息流</text>
+<text x="42" y="60" fill="#52647b" font-size="13">B：批量大小　8：历史步数　15：资产数　最后一维：特征或隐藏维度</text>
+<g fill="#eef5fc" stroke="#8fb3d5" stroke-width="1.2">
+<rect x="60" y="80" width="860" height="44" rx="6"/><rect x="60" y="151" width="260" height="62" rx="6"/><rect x="360" y="151" width="260" height="62" rx="6"/><rect x="660" y="151" width="260" height="62" rx="6"/>
+<rect x="160" y="245" width="660" height="53" rx="6"/>
+</g>
+<g fill="#162c45" text-anchor="middle"><text x="490" y="107" font-size="17" font-weight="600">输入面板  [B, 8, 15, 688]</text><text x="190" y="175">原始特征 323</text><text x="190" y="197" font-size="13">323 → 256 → 192</text><text x="490" y="175">时序特征 170</text><text x="490" y="197" font-size="13">170 → 192 → 128</text><text x="790" y="175">截面特征 195</text><text x="790" y="197" font-size="13">195 → 192 → 128</text><text x="490" y="266">拼接 448 维 → 192 维，加入资产与位置嵌入</text><text x="490" y="286" font-size="13">E = [B, 8, 15, 192]</text></g>
+<g stroke="#52647b" stroke-width="1.5" fill="none" marker-end="url(#arrow)"><path d="M190 124 V151"/><path d="M490 124 V151"/><path d="M790 124 V151"/><path d="M190 213 V229 H330 V245"/><path d="M490 213 V245"/><path d="M790 213 V229 H650 V245"/><path d="M350 298 V324 H246 V339"/><path d="M630 298 V324 H734 V339"/></g>
+<g fill="#f0faf5" stroke="#85b9a1"><rect x="60" y="339" width="372" height="67" rx="6"/><rect x="548" y="339" width="372" height="67" rx="6"/><rect x="160" y="439" width="660" height="48" rx="6"/></g>
+<g fill="#174e41" text-anchor="middle"><text x="246" y="364">取当前步 C</text><text x="246" y="386" font-size="13">[B, 15, 192]</text><text x="734" y="361">GRU 沿时间轴计算 H</text><text x="734" y="381" font-size="13">[B×15, 8, 192] → [B, 15, 192]</text><text x="490" y="459">拼接 C、H、C−H、C⊙H</text><text x="490" y="478" font-size="13">[B, 15, 768] → [B, 15, 192]</text></g>
+<g fill="none" stroke="#52647b" stroke-width="1.5" marker-end="url(#arrow)"><path d="M246 406 V424 H330 V439"/><path d="M734 406 V424 H650 V439"/><path d="M490 487 V511"/></g>
+<rect x="160" y="511" width="660" height="48" rx="6" fill="#fff6e8" stroke="#dcb579"/>
+<g fill="#744e1f" text-anchor="middle"><text x="490" y="530">三层资产轴 Transformer：6 头 × 32 维</text><text x="490" y="550" font-size="13">注意力矩阵 [B, 6, 15, 15]，随后投影为 Z: [B, 15, 128]</text></g>
+<path d="M490 559 V583" stroke="#52647b" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="160" y="583" width="660" height="52" rx="6" fill="#eef5fc" stroke="#8fb3d5"/>
+<g fill="#162c45" text-anchor="middle"><text x="490" y="605">截面池化 M，拼接 Z、M、Z−M</text><text x="490" y="625" font-size="13">[B, 15, 384] → [B, 15]，每个资产一个连续值</text></g>
+<text x="42" y="660" fill="#68778b" font-size="12">根据公开最终策略报告的 Groupstem PanelNet 维度流程自行绘制；辅助训练头未画出</text>
+</g></svg>

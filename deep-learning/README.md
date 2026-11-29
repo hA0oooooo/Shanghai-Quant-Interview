@@ -1,37 +1,10 @@
-##### 金融面板、序列模型与语言模型
+# Deep Learning
 
-金融面板至少有时间、资产和特征三个维度。模型首先需要明确哪个轴上的对象可以交互，再决定用什么监督学习表示，以及部署时怎样复现训练期的信息集。语言模型通过文本扩充观测维度，其抽取质量与金融预测增量须分别衡量
+整理神经网络基础架构、训练方法、通用时间序列预测模型及股票预测模型。架构部分侧重计算流程和表示机制，论文部分介绍具体模型及其实验依据
 
-##### 时序与截面结构
-
-| 主题 | 核心关系 |
-| --- | --- |
-| [资产面板与门控循环网络](sequences/资产面板与门控循环网络.md) | 明确资产维与时间维，跟踪隐藏状态的更新、缺失和重置 |
-| [时间与截面注意力](sequences/时间与截面注意力.md) | 注意力矩阵的轴决定谁能看到谁，决策时点决定掩码 |
-| [因果卷积与时间分块](sequences/因果卷积与时间分块.md) | 感受野、扩张与 patch 改变可访问的跨度及计算量 |
-
-##### 表征与监督
-
-| 主题 | 核心关系 |
-| --- | --- |
-| [多任务监督与梯度冲突](representations/多任务监督与梯度冲突.md) | 相关标签的重复与梯度规模共同决定共享表示 |
-| [遮蔽重建与自监督表征](representations/遮蔽重建与自监督表征.md) | 遮蔽位置、原始缺失与下游预测价值分别定义 |
-| [条件因子与隐空间辨识](representations/条件因子与隐空间辨识.md) | 区分特征、条件暴露、当期共同因子与前瞻预测 |
-
-##### 优化、训练统计与推理
-
-| 主题 | 核心关系 |
-| --- | --- |
-| [自适应优化与权重衰减](training/自适应优化与权重衰减.md) | 预条件器、学习率和解耦衰减分别改变参数更新 |
-| [批次构造与归一化](training/批次构造与归一化.md) | 日期抽样与资产抽样对应不同的训练权重 |
-| [推理精度与延迟测量](training/推理精度与延迟测量.md) | 批量吞吐、单次请求时延、精度与尾部风险分别衡量 |
-
-##### 语言模型与金融文本
-
-| 主题 | 核心关系 |
-| --- | --- |
-| [自回归推理与 KV 缓存](language-models/自回归推理与KV缓存.md) | 预填充、逐 token 解码与缓存形状 |
-| [监督微调与策略优化](language-models/监督微调与策略优化.md) | 区分目标损失、可训练参数化、解码策略和奖励 |
-| [金融文本的时间外增量](language-models/金融文本的时间外增量.md) | 检验公告版本、模型记忆、安慰剂和事件覆盖 |
-
-序列模型的容量与解释必须结合[统计学习中的基线与时间验证](../machine-learning/README.md)。同一个网络产生的信号，可在[量价因子](../price-volume-factors/README.md)中进一步检验相对既有信号的边际收益和交易成本
+| 二级目录 | 内容概括 | 笔记 |
+| --- | --- | --- |
+| [architecture/](architecture/) | 神经网络、时间递推、注意力、因果卷积、图结构和潜在表示 | [ANN](architecture/ANN.md) · [RNN](architecture/RNN.md) · [Transformer](architecture/Transformer.md) · [TCN](architecture/TCN.md) · [GNN](architecture/GNN.md) · [Autoencoder](architecture/Autoencoder.md) |
+| [training/](training/) | 共享监督、表示学习及归一化 | [多任务学习](training/多任务学习.md) · [自监督学习](training/自监督学习.md) · [归一化](training/归一化.md) |
+| [time-series/](time-series/) | 通用时间序列预测模型及原论文讲解 | [N-BEATS](time-series/N-BEATS.md) · [DLinear](time-series/DLinear.md) · [PatchTST](time-series/PatchTST.md) · [iTransformer](time-series/iTransformer.md) · [TimesNet](time-series/TimesNet.md) |
+| [stock-prediction/](stock-prediction/) | 金融面板、跨资产关系及市场状态建模 | [MASTER](stock-prediction/MASTER.md) · [StockMixer](stock-prediction/StockMixer.md) · [HIST](stock-prediction/HIST.md) · [TRA](stock-prediction/TRA.md) |
