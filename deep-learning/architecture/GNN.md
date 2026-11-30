@@ -1,5 +1,3 @@
-# GNN
-
 主要参考：[Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907) · [Graph Attention Networks](https://arxiv.org/abs/1710.10903)
 
 Graph Neural Network（GNN）用于对关系结构中的对象建模。金融中可以将每只股票表示为一个节点，用行业关系、已知供应链关系或历史收益相关性构建边。节点自身的特征提供个体信息，邻居的信息经过聚合形成关系表示。GNN 的适用性取决于图的语义、构造时点，以及关系是否能对当前预测提供增量
@@ -31,7 +29,9 @@ $$
 
 $\tilde D$ 描述每个节点包含自环后的度数。左右乘 $\tilde D^{-1/2}$ 将每条边缩放为 $\tilde A_{ij}/\sqrt{\tilde D_{ii}\tilde D_{jj}}$，缓解连接数较多的节点在聚合时仅因邻居数量而拥有很大的表示尺度。自环使模型能够利用自身特征。该矩阵乘法先沿节点轴汇聚，再通过 $W^{(\ell)}$ 变换特征轴
 
-![GCN 消息聚合](../../assets/dl-gnn-aggregation.svg)
+![图神经网络的邻域消息传播](../../assets/dl-gnn-message-passing.png)
+
+来源：Dwivedi et al., [Benchmarking Graph Neural Networks, Fig. 5](https://www.jmlr.org/papers/volume24/22-0567/22-0567.pdf#page=15)，JMLR 2023，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。原图改编自 Bresson 与 Laurent（2017），虚线表示当前节点从上一层自身及邻居接收信息；具体聚合权重由 GNN 类型决定
 
 以三只资产构造一个简单的路径图，A–B–C 两条无向边权重均为 1。添加自环后
 

@@ -1,5 +1,3 @@
-# G-Research Crypto Forecasting
-
 [官方赛题](https://www.kaggle.com/competitions/g-research-crypto-forecasting) · [数据字段](https://www.kaggle.com/competitions/g-research-crypto-forecasting/data) · [官方目标解释](https://www.kaggle.com/competitions/g-research-crypto-forecasting/discussion/286778)
 
 G-Research Crypto Forecasting 利用多种加密资产的分钟级行情，预测其未来十五分钟的残差化收益，重点考察市场共同波动之外的收益关系。加密资产之间存在较强的共同状态变化，收益和流动性分布也会跨时段剧烈改变，这使其成为研究低信噪比、多资产条件预测和目标工程的代表性任务

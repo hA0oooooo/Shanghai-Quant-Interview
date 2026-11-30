@@ -1,5 +1,3 @@
-# CAPM
-
 资本资产定价模型（Capital Asset Pricing Model，CAPM）研究市场均衡中单个资产的预期收益率应该怎样取决于其风险。它以 Markowitz 投资组合理论为起点：投资者在众多风险资产中寻找最具吸引力的组合，再加入无风险资产；如果整个市场的投资者面对相同的风险收益机会并且市场达到均衡，那么共同选择的风险组合就是市场组合。由这一组合的最优性，可以推出每个资产获得的风险补偿必须与其对市场组合风险的边际贡献一致
 
 经典文献 William F. Sharpe (1964), [Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk](https://doi.org/10.1111/j.1540-6261.1964.tb02865.x)；相关基础可参见 [MIT 15.401 Finance Theory I，Portfolio Theory 与 CAPM/APT](https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/resources/lecture-notes/)
@@ -61,9 +59,11 @@ $$
 
 最陡的 CAL 会从 $(0,R_f)$ 出发，在有效前沿上接触某个特殊风险组合。该组合称为切点组合（Tangency Portfolio）
 
-![由风险资产有效前沿到资本配置线的教学示意](../../assets/finance-core-capm-frontier.svg)
+![风险资产前沿与切点组合](../../assets/finance-capm-frontier.png)
 
-图中横轴为年化标准差，纵轴为年化期望收益率。蓝色为风险资产有效前沿，橙色为最优 CAL，切点标为 $T$。从较低 Sharpe 的风险组合 A 形成的虚线 CAL 不能在给定风险水平下达到同样的收益。图对应以下具体的两资产算例
+来源：Andrew W. Lo，MIT OpenCourseWare 15.401 Finance Theory I（Fall 2008），[CAPM and APT, Slide 4](https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/411d7d9df37d4d0440b18e17e8cea3a9_MIT15_401F08_lec15.pdf#page=4)，© 2007–2008 Andrew W. Lo，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，仅截取原图
+
+横轴为收益标准差，纵轴为期望收益率。弯曲边界为风险资产的最小方差前沿，其上半支为有效前沿；从 T-Bill 出发的直线在红点 $M$ 处与前沿相切，表示最优 CAL。下文将用独立的两资产教学算例推导切点权重，数值与讲义原图不同
 
 ##### 切点组合的求解
 
@@ -221,9 +221,11 @@ $$
 
 将横轴改为市场 beta、纵轴为资产的预期收益，CAPM 对应一条直线，称为证券市场线（Security Market Line，SML）。截距是无风险收益率，斜率为市场风险溢价 $E[R_M]-R_f$，市场组合位于 $\beta_M=1$ 处
 
-![证券市场线及 Beta 教学示意](../../assets/finance-core-capm-sml.svg)
+![证券市场线 SML](../../assets/finance-capm-sml.png)
 
-图对应同一个两资产例。A 的 beta 0.8、期望收益 8%，B 的 beta 1.333、期望收益 12%，两个点都落在 SML 上。若另有资产 C 的 beta 为 1.2，模型规定的均衡预期收益为 11%，而某一独立研究估计其预期收益可达到 12.5%，则相对该模型的预期收益偏离为 1.5 个百分点
+来源：Andrew W. Lo，MIT OpenCourseWare 15.401 Finance Theory I（Fall 2008），[CAPM and APT, Slide 11](https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/411d7d9df37d4d0440b18e17e8cea3a9_MIT15_401F08_lec15.pdf#page=11)，© 2007–2008 Andrew W. Lo，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，仅截取原图
+
+原图展示无风险利率 4%、市场期望收益率 12% 时的证券市场线。在本文前面的独立两资产算例中，A 的 beta 0.8、期望收益 8%，B 的 beta 1.333、期望收益 12%，两点同样落在该算例自己的 SML 上。若另有资产 C 的 beta 为 1.2，模型规定的均衡预期收益为 11%，而某一独立研究估计其预期收益可达到 12.5%，则相对该模型的预期收益偏离为 1.5 个百分点
 
 CML 与 SML 的作用可以通过坐标和适用对象理解
 

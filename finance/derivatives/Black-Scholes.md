@@ -1,5 +1,3 @@
-# Black-Scholes
-
 Black–Scholes–Merton（BSM）模型通过动态复制与无套利建立欧式期权的价格公式。其重要之处在于：在理想化条件下，期权的价格并不需要输入真实概率世界下标的的预期风险收益率。只要能够用标的资产和无风险资产复制未来期权支付，就可以由复制组合的成本确定价格
 
 经典文献 Black and Scholes (1973), [The Pricing of Options and Corporate Liabilities](https://www.cs.princeton.edu/courses/archive/fall2000/cs323/resources/blackscholes.pdf)

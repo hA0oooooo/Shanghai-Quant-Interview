@@ -1,5 +1,3 @@
-# Greeks
-
 Greeks（希腊字母风险指标）描述期权价值对标的价格、波动率、剩余时间、利率等输入的局部敏感性。期权价值随价格变化通常具有明显非线性，因而只使用名义金额或线性 beta 很难完整刻画风险。Greeks 将复杂期权组合转换为具有明确量纲的局部风险暴露
 
 可参见 [Options Industry Council: Understanding Options Greeks](https://prd-web.optionseducation.org/advancedconcepts/understanding-options-greeks) 及 [Black-Scholes](Black-Scholes.md)
@@ -63,9 +61,7 @@ $$
 
 若标的下跌 1 元，近似变化为 $-0.64+0.01=-0.63$ 元。正 Gamma 使上涨和下跌的损益相对于线性近似存在不对称，这就是凸性对持仓的重要影响
 
-![教学示意：不同到期时间下欧式 Call 的 Delta 与 Gamma](../../assets/finance-core-greeks.svg)
-
-图中使用 $K=100$、$r=5\%$、$\sigma=20\%$ 的同一模型，比较剩余期限一年与十分之一年。临近到期时 Delta 在行权价附近更加陡峭，Gamma 峰值也更集中。极短期限 ATM 期权的 Delta 对价格变化非常敏感，离散对冲和实际成交成本因而尤其重要
+例如固定 $K=100$、$r=5\%$、$\sigma=20\%$，比较剩余期限一年与十分之一年时的 Black–Scholes 敏感度。临近到期时 Delta 在行权价附近更加陡峭，Gamma 峰值也更集中。极短期限 ATM 期权的 Delta 对价格变化非常敏感，离散对冲和实际成交成本因而尤其重要
 
 ##### Vega
 

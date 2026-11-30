@@ -1,5 +1,3 @@
-# Jane Street Market Prediction
-
 [官方赛题与评分](https://www.kaggle.com/competitions/jane-street-market-prediction/overview/evaluation) · [数据字典](https://www.kaggle.com/competitions/jane-street-market-prediction/data)
 
 这是 2020 年启动的二元交易决策竞赛。每条记录代表一个交易机会，模型决定是否参与；最终以每日盈亏及其波动共同构成的效用评价。该任务适合理解监督学习目标与实际决策目标之间的差别，以及辅助标签、自编码表示和日级时间验证如何应用于噪声较大的金融表格

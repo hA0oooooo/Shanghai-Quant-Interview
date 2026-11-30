@@ -1,5 +1,3 @@
-# Black–Litterman
-
 [Fischer Black and Robert Litterman, Global Portfolio Optimization, 1992](https://doi.org/10.2469/faj.v48.n5.28)
 
 ##### 期望收益的估计问题
@@ -99,8 +97,6 @@ SP^\top(PSP^\top+\Omega)^{-1}(q-P\pi)
 $$
 
 修正的核心是观点给出的新信息 $q-P\pi$，再按先验与观点的相对不确定性确定修正幅度。若观点的不确定性趋于无穷大，修正趋于零；若观点噪声趋于零且约束一致，后验均值趋于满足 $P\mu=q$
-
-![Black–Litterman 先验与观点的更新](../../assets/finance-invest-bl.svg)
 
 ##### 两资产算例
 

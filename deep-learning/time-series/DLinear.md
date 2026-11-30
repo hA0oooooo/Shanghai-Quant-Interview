@@ -1,5 +1,3 @@
-# DLinear
-
 Are Transformers Effective for Time Series Forecasting? · AAAI 2023 · [论文原文](https://arxiv.org/abs/2205.13504)
 
 DLinear 来自对长时间序列预测的一个反问：当目标是预测未来许多步的连续信号时，复杂的注意力网络是否一定比简单的时间轴线性映射更擅长提取有效的历史关系？该研究建立了 Linear、NLinear、DLinear 三种直接多步预测基线。其中 DLinear 先将历史分解为平滑趋势与剩余成分，再分别拟合线性预测头，最后相加

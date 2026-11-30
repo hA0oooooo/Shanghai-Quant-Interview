@@ -1,5 +1,3 @@
-# StockMixer
-
 StockMixer: A Simple Yet Strong MLP-Based Architecture for Stock Price Forecasting · AAAI 2024 · [论文原文](https://ojs.aaai.org/index.php/AAAI/article/download/28681/29322) · [官方实现及附录](https://github.com/SJTU-DMTai/StockMixer)
 
 StockMixer 使用多层感知机完成股票预测中的三种信息交换，包括同一股票同一天的不同指标、同一股票的历史时间、同一天市场上的不同股票。与用注意力或图神经网络直接建立复杂股票关系的做法相比，它强调归纳偏置和样本效率，通过因果时间混合、多时间尺度和低维市场表示限制模型自由度
@@ -26,7 +24,7 @@ $W_1$ 的输入维度是 $F$，$W_2$ 将隐藏维输出还原为 $F$，且不同
 
 ##### Temporal Mixing
 
-![StockMixer 三个混合轴（自绘示意）](../../assets/dl-paper-stockmixer.svg)
+总体结构参见 [StockMixer 原论文 Fig. 1](https://ojs.aaai.org/index.php/AAAI/article/download/28681/29322) 或 [作者官方架构图](https://github.com/SJTU-DMTai/StockMixer/blob/cce13598afd3ff33ae317700a85ae08db0554652/framework.png)
 
 时间混合沿 $T$ 维运行 MLP 并保留原始特征维度，论文对全连接权重施加三角掩码，使第 $t$ 个时刻只能依赖自身及其此前的观测。按列向量写法，权重 $U_{t,j}$ 在 $j>t$ 时取零
 

@@ -1,5 +1,3 @@
-# CatBoost
-
 原论文：[CatBoost: Unbiased Boosting with Categorical Features](https://arxiv.org/abs/1706.09516)
 
 ##### 类别变量难题

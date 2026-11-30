@@ -1,5 +1,3 @@
-# TimesNet
-
 TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis · ICLR 2023 · [论文原文](https://arxiv.org/abs/2210.02186) · [官方实现](https://github.com/thuml/Time-Series-Library)
 
 TimesNet 区别于逐点注意力和线性历史映射，它先识别历史表示中较显著的周期，将一维时间序列按不同周期重新排列成二维张量，再用二维卷积同时提取周期内部和周期之间的变化。它是通用时序 backbone，原论文不仅研究预测，还研究缺失值补全、异常检测及分类
@@ -24,7 +22,9 @@ $$
 
 ##### Temporal 2D-Variation
 
-![TimesNet 周期二维展开（自绘示意）](../../assets/dl-paper-timesnet.svg)
+![TimesNet 的 TimesBlock 与周期二维表示](../../assets/dl-paper-timesnet.png)
+
+来源：Wu et al., [TimesNet 原文](https://arxiv.org/abs/2210.02186v3)，[作者官方架构图](https://github.com/thuml/TimesNet/blob/2b39e14cd16448e0ed94e4df81c4f5dc86f658d9/pic/timesnet.png)（MIT）。右侧解释周期内与周期间的二维局部变化
 
 假设原序列为 $(1,2,3,4,2,3,4,5,3,4,5,6)$，周期为 4。按周期块排列为
 

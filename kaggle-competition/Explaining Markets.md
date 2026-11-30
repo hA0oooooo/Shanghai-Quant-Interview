@@ -1,5 +1,3 @@
-# Explaining Markets
-
 [官方赛事](https://explainingmarkets.ai/) · [评分规则](https://portal.explainingmarkets.ai/contest-rules) · [Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing](https://www.nber.org/papers/w35431)
 
 这个公开研究基准通过实时财报事件评价 AI 对股价反应的解释能力。核心问题在于，已经公开的盈利数据与公告前市场预期之间存在可量化的差异，而管理层指引、订单变化、风险表述及问答内容可能提供额外信息。该比赛试图以独立于传统盈利意外基准的增量解释力来衡量这些信息

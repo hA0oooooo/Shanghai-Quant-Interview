@@ -1,5 +1,3 @@
-# Ubiquant Market Prediction
-
 [官方赛题](https://www.kaggle.com/competitions/ubiquant-market-prediction/overview/evaluation) · [数据字典](https://www.kaggle.com/competitions/ubiquant-market-prediction/data)
 
 Ubiquant 的任务以匿名投资标的为研究对象，目标是预测每个时点资产间连续响应的相对关系。第一名公开方案集中在截面聚合、训练样本选择和 LightGBM 与 TabNet 融合，体现了传统表格模型如何通过构造市场背景适配金融面板

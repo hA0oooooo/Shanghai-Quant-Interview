@@ -1,5 +1,3 @@
-# Fama–MacBeth
-
 [Fama and MacBeth, Risk, Return, and Equilibrium: Empirical Tests, JPE 1973](https://doi.org/10.1086/260061)
 
 ##### 研究问题

@@ -1,5 +1,3 @@
-# MASTER
-
 MASTER: Market-Guided Stock Transformer for Stock Price Forecasting · AAAI 2024 · [论文原文](https://arxiv.org/abs/2312.15235) · [官方实现](https://github.com/SJTU-Quant/MASTER)
 
 MASTER 是面向股票截面收益预测设计的 Transformer。它选择将一个预测日的股票历史组织为“股票 × 时间 × 特征”面板，在同一历史时刻保留各股票的局部表示，再完成跨股票注意力。这样既能够利用公司之间的市场共同波动和领先滞后信息，又避免将每只股票的全部历史压缩成一个 token 后才进行信息交流。同时通过市场指数的状态调节特征输入，使同一个模型对不同市场环境自适应地强调不同特征
@@ -50,7 +48,9 @@ $$
 
 ##### 两个注意力轴
 
-![MASTER 时间与资产注意力（自绘示意）](../../assets/dl-paper-master.svg)
+![MASTER 市场门控、时间聚合及跨股票关联](../../assets/dl-paper-master.png)
+
+来源：Li et al., [MASTER 原文 Fig. 2](https://arxiv.org/abs/2312.15235v1)，[作者官方架构图](https://github.com/SJTU-Quant/MASTER/blob/de8f58557096abde4216a701b35fc4368158d111/framework.png)（MIT；版权见 [图片许可](../../assets/README.md)）
 
 首先将每个历史时刻的特征编码为 $D$ 维，以位置编码说明时间顺序
 

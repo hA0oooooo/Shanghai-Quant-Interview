@@ -1,5 +1,3 @@
-# Transformer
-
 原始论文：[Attention Is All You Need](https://arxiv.org/abs/1706.03762v7)，NeurIPS 2017
 
 Transformer 使用注意力机制直接建立序列位置之间的信息联系，并使用逐位置前馈网络变换特征。原始架构解决机器翻译问题，采用 Encoder–Decoder 结构，将输入序列转换为一组表示，再根据这些表示和已知输出前缀逐步生成目标序列。金融时间序列模型通常复用其中的 Encoder 或注意力计算，再按预测任务重设 token、掩码和预测头

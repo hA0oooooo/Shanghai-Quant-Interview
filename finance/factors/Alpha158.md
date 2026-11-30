@@ -1,5 +1,3 @@
-# Alpha158
-
 [Microsoft Qlib, Data Loader](https://github.com/microsoft/qlib/blob/main/qlib/contrib/data/loader.py) · [Data Handler](https://github.com/microsoft/qlib/blob/main/qlib/contrib/data/handler.py) · [Qlib: An AI-oriented Quantitative Investment Platform](https://arxiv.org/abs/2009.11189)
 
 ##### 数据设计

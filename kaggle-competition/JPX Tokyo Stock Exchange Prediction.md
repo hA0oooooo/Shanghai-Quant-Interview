@@ -1,5 +1,3 @@
-# JPX Tokyo Stock Exchange Prediction
-
 [官方赛题与评价](https://www.kaggle.com/competitions/jpx-tokyo-stock-exchange-prediction/overview/evaluation) · [评分实现](https://www.kaggle.com/code/smeitoma/jpx-competition-metric-definition) · [数据说明](https://www.kaggle.com/competitions/jpx-tokyo-stock-exchange-prediction/data)
 
 JPX 竞赛研究日频截面资产排序，最终评价将排名映射为一个固定规则的多空组合，再衡量每日多空价差收益的均值与波动。相较直接预测未来个股收益的回归任务，它更接近“每天根据有限资金决定优先投资哪些股票”的组合问题

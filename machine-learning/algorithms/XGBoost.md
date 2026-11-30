@@ -1,5 +1,3 @@
-# XGBoost
-
 原论文：[XGBoost: A Scalable Tree Boosting System](https://arxiv.org/abs/1603.02754)
 
 ##### 二阶树提升

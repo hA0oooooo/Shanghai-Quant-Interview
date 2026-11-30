@@ -1,5 +1,3 @@
-# Jane Street Real-Time Market Data Forecasting
-
 [官方赛题](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/overview/evaluation) · [数据协议](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/data)
 
 赛题要求使用匿名金融数据预测 responder_6，核心挑战是金融信号的不稳定性及低延迟实时推理。与仅在静态测试集上预测的任务相比，测试期间会逐日发布滞后的真实响应，因此在线学习是一个可实证比较的研究方向

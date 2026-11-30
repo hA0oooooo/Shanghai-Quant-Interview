@@ -11,4 +11,4 @@
 | [kaggle-competition/](kaggle-competition/README.md) | 公开量化竞赛及其数据、指标、实现和研究经验 | — |
 | [coding/](coding/README.md) | 量化研究、回测平台及其工程流程 | — |
 | [statistics/](statistics/README.md) | 概率统计及金融计量的后续扩展入口 | — |
-| [assets/](assets/README.md) | 正文引用的机制示意图与原论文图表 | — |
+| [assets/](assets/README.md) | 正文引用的论文原图、作者官方架构图及权威教材图表 | — |

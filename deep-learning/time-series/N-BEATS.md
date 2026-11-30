@@ -1,5 +1,3 @@
-# N-BEATS
-
 Neural Basis Expansion Analysis for Interpretable Time Series Forecasting · ICLR 2020 · [论文原文](https://arxiv.org/abs/1905.10437)
 
 N-BEATS 是一种使用深层全连接网络完成单变量多步预测的方法，核心是让多个神经网络块分别解释历史中的成分，并将各块预测的未来分量相加。它关心的是历史中的哪些结构能够在未来重复或延伸，因此即使没有循环网络或注意力机制，也可以通过合理的残差结构和函数表示获得较好的时序预测效果
@@ -16,7 +14,7 @@ $\phi_k$ 是基函数，$\theta_k$ 是其系数。若基函数是 $1,u,u^2$，�
 
 ##### 双残差结构
 
-![N-BEATS 双残差结构（自绘示意）](../../assets/dl-paper-nbeats.svg)
+双残差堆叠及单 block 的完整原始架构见 [N-BEATS 原论文 Fig. 1](https://arxiv.org/pdf/1905.10437v4#page=3)
 
 一个 block 接收当前历史残差 $x_\ell\in\mathbb R^L$，先用多层全连接网络将其编码为隐藏向量 $h_\ell$，再通过两组不同的线性层生成回溯系数 $\theta_\ell^b$ 与预测系数 $\theta_\ell^f$。两组基矩阵分别把系数映射到历史和未来的时间轴
 

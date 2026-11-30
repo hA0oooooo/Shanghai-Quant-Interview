@@ -1,5 +1,3 @@
-# Markowitz
-
 [Harry Markowitz, Portfolio Selection, Journal of Finance 1952](https://doi.org/10.1111/j.1540-6261.1952.tb01525.x) · [MIT Finance Theory I](https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/resources/lecture-notes/)
 
 ##### 均值–方差框架
@@ -89,7 +87,7 @@ $$
 
 最小化方差给出 $w=0.8$，即 A、B 权重为 80%、20%。组合预期收益为 6%，波动率为 $\sqrt{0.008}\approx8.94\%$，低于任何单个资产波动率。等权组合预期收益为 7.5%，波动率为 11.18%。若提高 B 的权重，能够提高期望收益，却也增加了波动率
 
-![双资产有效前沿与切线](../../assets/finance-invest-frontier.svg)
+有效前沿和切点组合的经典图表可参看 [CAPM](../asset-pricing/CAPM.md) 中的 MIT Finance Theory I 原图
 
 若再要求所有资产权重非负或设置单资产上限，理论解析曲线不再完全适用，但只要 $\Sigma$ 半正定且约束为线性的，仍可用凸二次规划计算可行的有效边界
 

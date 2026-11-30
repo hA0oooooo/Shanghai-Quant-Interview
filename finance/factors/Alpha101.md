@@ -1,5 +1,3 @@
-# Alpha101
-
 [101 Formulaic Alphas, Kakushadze, 2016](https://arxiv.org/abs/1601.00991)
 
 ##### 因子表达式

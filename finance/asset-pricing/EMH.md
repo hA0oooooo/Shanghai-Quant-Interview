@@ -1,5 +1,3 @@
-# EMH
-
 有效市场假说（Efficient Market Hypothesis，EMH）研究价格在多大程度上反映可以获得的信息。它为量化预测提供一个基本参照：要证明某个模型具有有意义的收益预测增量，需要明确模型使用的信息集合、预期收益基准、交易成本以及风险调整后的实际结果
 
 Fama 的经典文献 [Efficient Capital Markets: A Review of Theory and Empirical Work (1970)](https://doi.org/10.1111/j.1540-6261.1970.tb00518.x) 和 [Efficient Capital Markets: II (1991)](https://doi.org/10.1111/j.1540-6261.1991.tb04636.x) 系统讨论了市场效率检验、收益可预测性及其与资产定价模型的关系

@@ -1,5 +1,3 @@
-# Barra
-
 [MSCI Barra China Equity Model (CNE5) Factsheet](https://www.msci.com/documents/10199/242721/Barra_China_Equity_Model_CNE5.pdf/2935796a-0a80-4050-934a-12966d1e2518) · [MSCI China Local Equity Factor Model Factsheet](https://www.msci.com/downloads/web/msci-com/data-and-analytics/factor-investing/equity-factor-models/MSCI%20China%20Local%20Equity%20Factor%20Model-Factsheet_English.pdf)
 
 ##### 模型作用
@@ -77,8 +75,6 @@ $$
 $$
 
 $\Sigma\in\mathbb{R}^{N\times N}$ 是股票收益协方差。$F\in\mathbb{R}^{K\times K}$ 描述风格、行业等因素如何共同变化，$D\in\mathbb{R}^{N\times N}$ 的对角元素为各股票的特异收益方差
-
-![Barra 因子风险分解](../../assets/finance-invest-barra.svg)
 
 对组合 $w$，因子暴露为 $b_p=B^\top w$，风险有清晰分解
 

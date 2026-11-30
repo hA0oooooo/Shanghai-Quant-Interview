@@ -1,5 +1,3 @@
-# Optiver Realized Volatility Prediction
-
 [官方赛题与指标](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/overview/evaluation) · [盘口数据说明](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/249752)
 
 本赛题要求利用一段十分钟的高频盘口和成交信息，预测下一段十分钟的股票已实现波动率。金融资产的波动大小与方向有不同统计特性：日内价格上涨和下跌的方向很难准确预测，但市场活跃度具有一定的持续性，高波动时期随后仍可能高波动。构造以历史波动、成交强度及跨资产市场状态为核心的特征往往比无差别提高模型容量更有价值

@@ -1,5 +1,3 @@
-# RNN
-
 Recurrent Neural Network（RNN）通过隐藏状态递推来编码序列，使当前输出能够使用此前观测的信息。LSTM 和 GRU 是 RNN 的门控变体，它们改变了状态更新与梯度传播的方式。在金融时序中，可以将每只资产截至预测时点的多个历史特征向量输入同一个循环网络，用最后的隐藏状态表示资产近期的动态
 
 ##### 循环状态
@@ -13,7 +11,9 @@ $$
 
 $W_x$ 的维度为 $H\times F$，$W_h$ 为 $H\times H$，$W_o$ 将隐藏状态映射到预测目标的维度。通常初始状态 $h_0$ 设置为零，也可以按任务使用已训练初始状态。同一组 $W_x,W_h,b$ 在各时点复用，隐藏状态随输入发生变化
 
-![RNN 时间递推](../../assets/dl-rnn-unroll.svg)
+![RNN 隐藏状态的时间展开](../../assets/dl-rnn-unroll.png)
+
+来源：《Dive into Deep Learning》（Zhang、Lipton、Li、Smola），[RNN 原图](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/rnn.svg)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，原图以白底 PNG 呈现
 
 例如固定 $H=F=1$、$W_x=0.5$、$W_h=0.8$、$b=0$，输入依次为 $x_1=1,x_2=2$。从 $h_0=0$ 开始，$h_1=\tanh(0.5)\approx0.462$，$h_2=\tanh(1+0.8\times0.462)\approx0.879$。第二步的状态包含第一步的影响，即使两段序列的末端输入相同，历史不同也可能产生不同预测
 
@@ -76,7 +76,9 @@ c_t=f_t\odot c_{t-1}+i_t\odot g_t,\qquad
 h_t=o_t\odot\tanh(c_t)
 $$
 
-![LSTM 状态更新](../../assets/dl-lstm-gates.svg)
+![LSTM 的记忆单元和三个门控](../../assets/dl-lstm-gates.png)
+
+来源：《Dive into Deep Learning》（Zhang、Lipton、Li、Smola），[LSTM 原图](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/lstm-3.svg)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，原图以白底 PNG 呈现。图中的候选记忆 $\widetilde C_t$ 对应上文 $g_t$
 
 细胞状态是关键。第一项让上一细胞状态通过元素级乘法传递，第二项控制新信息追加。假设某个维度 $c_{t-1}=2$、$f_t=0.8$、$i_t=0.4$、$g_t=0.5$、$o_t=0.5$，则 $c_t=0.8\times2+0.4\times0.5=1.8$、$h_t=0.5\tanh(1.8)\approx0.473$。细胞状态保存的量与输出状态可以具有不同尺度
 
@@ -106,6 +108,10 @@ z_t&=\sigma(W_z x_t+U_z h_{t-1}+b_z)\\
 h_t&=(1-z_t)\odot\tilde h_t+z_t\odot h_{t-1}
 \end{aligned}
 $$
+
+![GRU 的重置门、更新门和隐藏状态](../../assets/dl-gru-gates.png)
+
+来源：《Dive into Deep Learning》（Zhang、Lipton、Li、Smola），[GRU 原图](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/gru-3.svg)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，原图以白底 PNG 呈现。图中的重置门先作用于旧隐藏状态，再执行仿射变换；上文 PyTorch 公式将它作用于循环仿射变换的输出，两者均体现对旧信息的控制，但实现顺序不同
 
 重置门控制旧状态对候选表示的影响，更新门将旧状态与候选状态插值。这里 $z_t$ 越接近 1，当前越倾向保留历史。论文或其他框架可能使用互补的更新门定义，候选计算中门与矩阵的乘法顺序也可能不同，阅读公式时应核对约定 [GRU 原文](https://arxiv.org/abs/1406.1078) · [PyTorch GRU](https://docs.pytorch.org/docs/stable/generated/torch.nn.GRU.html)
 

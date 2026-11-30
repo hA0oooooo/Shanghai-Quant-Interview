@@ -1,5 +1,3 @@
-# PatchTST
-
 A Time Series is Worth 64 Words: Long-term Forecasting with Transformers · ICLR 2023 · [论文原文](https://arxiv.org/abs/2211.14730) · [官方实现](https://github.com/yuqinie98/PatchTST)
 
 PatchTST 重新选择长时间序列预测中的 token。它先把每个变量的相邻历史观测分成小片段（patch），使用线性层编码片段，再由 Transformer 建模片段之间的依赖关系。不同变量独立通过同一个编码器，从而在降低注意力开销的同时共享能够跨序列迁移的时间规律
@@ -14,7 +12,9 @@ $$
 
 无填充时，总片段数 $N=\lfloor(L-P)/S\rfloor+1$。原论文的监督版在末端重复最后的观测值 $S$ 次，因此片段数量变为 $\lfloor(L-P)/S\rfloor+2$。这一操作只复制已知观测，不引入真实未来
 
-![PatchTST 重叠窗口与 token（自绘示意）](../../assets/dl-paper-patchtst.svg)
+![PatchTST 通道独立、分块编码和两种学习方式](../../assets/dl-paper-patchtst.png)
+
+来源：Nie et al., [PatchTST 原文 Fig. 1](https://arxiv.org/abs/2211.14730v2)，[作者官方架构图](https://github.com/yuqinie98/PatchTST/blob/204c21efe0b39603ad6e2ca640ef5896646ab1a9/pic/model.png)（Apache-2.0）。左下为监督预测骨干，右下为掩码预训练骨干
 
 例如 $L=8,P=4,S=2$，历史为 $(1,2,3,4,5,6,7,8)$，无填充时三个 patch 为 $(1,2,3,4)$、$(3,4,5,6)$、$(5,6,7,8)$。若按照原方案填充两个 8，末尾增加 $(7,8,8,8)$。将四个数同时映射到隐藏向量时每个位置对应不同权重，因此一个 patch 内的先后顺序仍可由网络识别。与平均池化相比，这种映射可以保留片段内上升、下跌和极值的形状
 

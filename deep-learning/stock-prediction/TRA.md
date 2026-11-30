@@ -1,5 +1,3 @@
-# TRA
-
 Learning Multiple Stock Trading Patterns with Temporal Routing Adaptor and Optimal Transport · KDD 2021 · [论文原文](https://arxiv.org/abs/2106.12950) · [Qlib 官方实验](https://github.com/microsoft/qlib/tree/main/examples/benchmarks/TRA)
 
 TRA（Temporal Routing Adaptor）研究金融预测中的多模式学习问题。市场在不同时间可能呈现不同的价格反应规律，例如某些时期动量的预测性较强，另一些时期反转更加明显。单一预测函数需要同时拟合这些异质关系，直接增加若干完整模型又容易增加参数并分裂训练数据。因此 TRA 用共享编码器和多个预测头，让不同预测头学习不同关系，再由路由器根据当前表示与近期历史预测误差选择适当的预测头
@@ -18,7 +16,9 @@ $$
 
 ##### Temporal Routing
 
-![TRA 预测头与训练路由（自绘示意）](../../assets/dl-paper-tra.svg)
+![Attention LSTM 与 Temporal Routing Adaptor](../../assets/dl-paper-tra.png)
+
+来源：Lin et al., [Learning Multiple Stock Trading Patterns with Temporal Routing Adaptor and Optimal Transport, Fig. 4](https://arxiv.org/pdf/2106.12950v2#page=4)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。上方 memory 保存各预测头误差，真正在线运行时须等待标签成熟后才能写入误差
 
 对已经获得真实标签的历史样本，计算各预测头的误差向量 $\ell_{s,u}=(\ell(\hat y_{s,u,1},y_{s,u}),\ldots,\ell(\hat y_{s,u,K},y_{s,u}))$，将其存入 memory。当前路由器的输入有两类
 

@@ -1,5 +1,3 @@
-# APT
-
 套利定价理论（Arbitrage Pricing Theory，APT）研究多种资产的预期收益率在给定共同风险因子结构及无套利条件下应满足怎样的关系。其关键机制是利用充分分散的资产组合抵消特异风险，再在相同共同风险暴露和相同初始资金条件下比较预期收益。若某种系统性的收益偏离能够被构造成近似无风险的零成本头寸，均衡关系就无法维持
 
 经典文献 Stephen A. Ross (1976), [The Arbitrage Theory of Capital Asset Pricing](https://doi.org/10.1016/0022-0531(76)90046-6)

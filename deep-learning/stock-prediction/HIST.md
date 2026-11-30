@@ -1,5 +1,3 @@
-# HIST
-
 HIST: A Graph-based Framework for Stock Trend Forecasting via Mining Concept-Oriented Shared Information · 2021 · [论文原文](https://arxiv.org/abs/2110.13716) · [官方实现](https://github.com/Wentao-Xu/HIST)
 
 行业和主题经常影响多只股票的价格，但一只股票的主营业务与其当前主导的价格关联并不总是相同。HIST 先利用人工定义的行业及主营业务概念提取股票共享信息，再从尚未解释的隐藏表示发现新的股票关联，最后学习个股自身的信息。其分层结构借鉴 N-BEATS 的双残差思路，使概念与个股预测贡献可以逐层产生
@@ -15,9 +13,15 @@ $$
 
 预测目标是下一日收盘价相对当日的变化率，实验中对同日标签进行归一化。股票与概念之间的隶属可表示为 $C\in\{0,1\}^{N\times M}$ 的二部图邻接矩阵，$C_{ik}=1$ 表示股票 $i$ 属于预定义概念 $k$，$M$ 为当前概念数。具有多个业务方向的公司可以同时连接多个概念
 
+![HIST 的预定义概念、隐含概念及个股残差框架](../../assets/dl-paper-hist-framework.png)
+
+来源：Xu et al., [HIST, Fig. 2](https://arxiv.org/pdf/2110.13716v2#page=3)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。自下而上依次获得预定义、隐含和个股信息，并将各级预测贡献相加
+
 ##### Predefined Concept
 
-![HIST 概念二部图（自绘示意）](../../assets/dl-paper-hist.svg)
+![HIST 从股票到概念、再从概念到股票的双向传播](../../assets/dl-paper-hist.png)
+
+来源：Xu et al., [HIST, Fig. 3](https://arxiv.org/pdf/2110.13716v2#page=4)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。三个子图分别对应预定义概念初始化、概念表示修正和共享信息回传
 
 首先根据概念的原始股票成员关系聚合隐藏状态。令概念 $k$ 关联股票集合为 $\mathcal N_k$，$c_i$ 为股票市值，按原论文的定义使用市值权重
 

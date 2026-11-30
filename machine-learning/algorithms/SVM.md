@@ -1,5 +1,3 @@
-# SVM
-
 原始论文：[Support-Vector Networks](https://doi.org/10.1007/BF00994018)
 
 ##### 最大间隔

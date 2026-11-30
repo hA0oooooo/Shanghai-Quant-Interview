@@ -1,5 +1,3 @@
-# Optiver Trading at the Close
-
 [官方赛题](https://www.kaggle.com/competitions/optiver-trading-at-the-close/overview) · [字段说明](https://www.kaggle.com/competitions/optiver-trading-at-the-close/data) · [第一名公开方案](https://www.kaggle.com/competitions/optiver-trading-at-the-close/discussion/487446)
 
 赛题预测 Nasdaq 股票临近收盘时的短期相对价格表现。在十分钟收盘窗口中，连续订单簿提供即时买卖报价，收盘集合竞价提供待成交订单的平衡状态。这两种信息有不同的形成机制，可以帮助模型理解当前供需压力及其随倒计时的变化

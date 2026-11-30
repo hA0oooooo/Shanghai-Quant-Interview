@@ -1,5 +1,3 @@
-# PCA
-
 ##### 主成分的统计目标
 
 Principal Component Analysis（PCA）寻找数据中方差最大的正交方向，将相关高维变量转换为相互正交的线性组合。设 $X\in\mathbb R^{n\times p}$ 为按列减去训练均值后的数据矩阵，样本协方差为
