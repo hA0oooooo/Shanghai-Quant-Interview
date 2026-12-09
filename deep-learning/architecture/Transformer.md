@@ -6,8 +6,6 @@ Transformer 使用注意力机制直接建立序列位置之间的信息联系�
 
 ![原始 Transformer 架构](../../assets/dl-transformer-architecture.png)
 
-来源：Vaswani et al., Attention Is All You Need, [原文 Fig. 1](https://arxiv.org/html/1706.03762v7#S3.F1)。该版本明确允许在学术或新闻作品中注明出处后使用图表
-
 图左侧是 Encoder，右侧是 Decoder，底部是输入嵌入，顶部是输出概率。每个重复模块中的 Add & Norm 表示子层、残差连接和 Layer Normalization 的组合。原论文 Encoder 与 Decoder 各使用 6 层，模型维度 $d_{\mathrm{model}}=512$，注意力头数 8，前馈层内部维度 2048
 
 设一批输入序列长度为 $S$，目标序列长度为 $U$，batch 大小为 $B$。词表中的 token ID 经过 Embedding 变成 $[B,S,512]$ 的浮点张量，Decoder 的已知目标前缀变为 $[B,U,512]$。如果输入是金融特征向量，通常没有离散词表，可用线性层将每个时间点或资产的 $F$ 维特征映射到 $d_{\mathrm{model}}$ 维
@@ -33,11 +31,37 @@ $$
 
 现代模型还可能使用可学习位置嵌入、相对位置偏置或旋转位置编码。金融时间序列应分清观测序号、真实时间间隔和每日时段，等步长位置编码不会直接反映缺报、隔夜或跨交易日差异。若 token 代表同一时点的资产，资产的排列顺序通常没有时间意义，机械添加顺序位置编码可能引入人为依赖
 
+##### 截面注意力的置换等变性
+
+资产截面、集合和图节点通常没有语言词序或时间顺序。假设 $X\in\mathbb R^{N\times d}$ 是同一时点 $N$ 个资产的表示，$P\in\mathbb R^{N\times N}$ 是一个置换矩阵，用于重新排列资产。若查询、键和值均采用对所有资产共享的线性映射，则
+
+$$
+Q'=PXW^Q=PQ,\qquad K'=PK,\qquad V'=PV
+$$
+
+未添加按资产行号定义的位置编码或偏置时，注意力分数矩阵满足
+
+$$
+S'=\frac{Q'K'^\top}{\sqrt{d_k}}=PSP^\top
+$$
+
+因为重排只是同时改变查询与键的顺序，逐行 softmax 结果满足 $A'=PAP^\top$，从而
+
+$$
+O'=A'V'=PAP^\top PV=PAV=PO
+$$
+
+这就是置换等变性（Permutation Equivariance）：输入资产的顺序改变，输出也按相同顺序改变，而不是所有输出都完全相同。采用共享的逐资产 FFN、残差和 LayerNorm 等层仍可保持该性质。如果存在有效资产掩码或基于资产关系的注意力偏置，也需要随对应资产一起重排
+
+例如，以 $[A,B,C]$ 为输入产生预测 $[0.1,-0.2,0.3]$，用 $[C,A,B]$ 表示同一组资产，模型应相应输出 $[0.3,0.1,-0.2]$。若把预测按真实资产身份对齐，二者完全一致。若对所有资产输出做求和或平均，得到的整体结果进一步具有置换不变性（Permutation Invariance）
+
+资产身份嵌入与位置编码不同。某个 asset ID 对应的嵌入向量随资产移动，能够表达资产异质性，又不必破坏截面置换等变性；按照输入行号加入绝对位置向量，则会让相同资产随排列变化得到不同的附加信息。对于没有天然排序的资产，应优先表达其身份、特征及经济关系，而非强行注入顺序知识。行业关系、市值或其他可观测属性可以具有经济含义，但任意资产编号通常没有相邻距离的含义
+
+在时间序列中，调换两个时点本身会改变历史路径，因此时间位置编码通常是合理的；在 [PanelNet 竞赛实例](../../kaggle-competition/2026年量化交易研究大赛.md) 中，GRU 处理具有先后关系的历史轴，Transformer 处理无天然次序的资产轴，分别利用时间位置和资产身份信息
+
 ##### Scaled Dot-Product Attention
 
 ![Scaled Dot-Product Attention](../../assets/dl-transformer-scaled-attention.png)
-
-来源：Vaswani et al., [原文 Fig. 2 左图](https://arxiv.org/html/1706.03762v7#S3.F2)
 
 注意力通过查询 $Q$、键 $K$ 和值 $V$ 形成可学习的加权信息汇聚。对于每个查询，先计算它与各键的相似程度，再根据相似程度对值进行加权。Query 表示当前 token 希望提取的表示，Key 表示各 token 用什么特征参与匹配，Value 表示匹配后真正汇入的内容
 
@@ -102,8 +126,6 @@ $$
 ##### Multi-Head Attention
 
 ![Multi-Head Attention](../../assets/dl-transformer-multi-head.png)
-
-来源：Vaswani et al., [原文 Fig. 2 右图](https://arxiv.org/html/1706.03762v7#S3.F2)
 
 多头注意力将不同的投影子空间用于并行的信息汇聚。假设一个输入为 $X\in\mathbb R^{B\times T\times d}$ 的自注意力层，先进行三种学习到的线性投影，得到 $Q,K,V$；每类投影都可以由一个 $d\times d$ 的大矩阵实现，再按头切分
 

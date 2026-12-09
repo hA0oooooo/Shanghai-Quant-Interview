@@ -10,5 +10,6 @@
 | [trading/](trading/README.md) | 市场微观结构、常见交易策略、执行成本与回测 | [basic/](trading/basic/) · [strategies/](trading/strategies/) · [execution/](trading/execution/) |
 | [kaggle-competition/](kaggle-competition/README.md) | 公开量化竞赛及其数据、指标、实现和研究经验 | — |
 | [coding/](coding/README.md) | 量化研究、回测平台及其工程流程 | — |
-| [statistics/](statistics/README.md) | 概率统计及金融计量的后续扩展入口 | — |
+| [statistics/](statistics/README.md) | 概率统计、统计推断及金融计量 | — |
+| [company/](company/README.md) | 量化机构的公开策略体系、投研方向及组织分工 | — |
 | [assets/](assets/README.md) | 正文引用的论文原图、作者官方架构图及权威教材图表 | — |

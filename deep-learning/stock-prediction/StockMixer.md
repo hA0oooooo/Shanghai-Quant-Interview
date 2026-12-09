@@ -24,7 +24,7 @@ $W_1$ 的输入维度是 $F$，$W_2$ 将隐藏维输出还原为 $F$，且不同
 
 ##### Temporal Mixing
 
-总体结构参见 [StockMixer 原论文 Fig. 1](https://ojs.aaai.org/index.php/AAAI/article/download/28681/29322) 或 [作者官方架构图](https://github.com/SJTU-DMTai/StockMixer/blob/cce13598afd3ff33ae317700a85ae08db0554652/framework.png)
+![StockMixer 指标混合、时间混合与股票混合](https://raw.githubusercontent.com/SJTU-DMTai/StockMixer/cce13598afd3ff33ae317700a85ae08db0554652/framework.png)
 
 时间混合沿 $T$ 维运行 MLP 并保留原始特征维度，论文对全连接权重施加三角掩码，使第 $t$ 个时刻只能依赖自身及其此前的观测。按列向量写法，权重 $U_{t,j}$ 在 $j>t$ 时取零
 

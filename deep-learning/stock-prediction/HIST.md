@@ -15,13 +15,13 @@ $$
 
 ![HIST 的预定义概念、隐含概念及个股残差框架](../../assets/dl-paper-hist-framework.png)
 
-来源：Xu et al., [HIST, Fig. 2](https://arxiv.org/pdf/2110.13716v2#page=3)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。自下而上依次获得预定义、隐含和个股信息，并将各级预测贡献相加
+自下而上依次获得预定义、隐含和个股信息，并将各级预测贡献相加
 
 ##### Predefined Concept
 
 ![HIST 从股票到概念、再从概念到股票的双向传播](../../assets/dl-paper-hist.png)
 
-来源：Xu et al., [HIST, Fig. 3](https://arxiv.org/pdf/2110.13716v2#page=4)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。三个子图分别对应预定义概念初始化、概念表示修正和共享信息回传
+三个子图分别对应预定义概念初始化、概念表示修正和共享信息回传
 
 首先根据概念的原始股票成员关系聚合隐藏状态。令概念 $k$ 关联股票集合为 $\mathcal N_k$，$c_i$ 为股票市值，按原论文的定义使用市值权重
 

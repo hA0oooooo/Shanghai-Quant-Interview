@@ -18,7 +18,7 @@ $$
 
 ![Attention LSTM 与 Temporal Routing Adaptor](../../assets/dl-paper-tra.png)
 
-来源：Lin et al., [Learning Multiple Stock Trading Patterns with Temporal Routing Adaptor and Optimal Transport, Fig. 4](https://arxiv.org/pdf/2106.12950v2#page=4)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。上方 memory 保存各预测头误差，真正在线运行时须等待标签成熟后才能写入误差
+上方 memory 保存各预测头误差，真正在线运行时须等待标签成熟后才能写入误差
 
 对已经获得真实标签的历史样本，计算各预测头的误差向量 $\ell_{s,u}=(\ell(\hat y_{s,u,1},y_{s,u}),\ldots,\ell(\hat y_{s,u,K},y_{s,u}))$，将其存入 memory。当前路由器的输入有两类
 

@@ -14,7 +14,7 @@ $\phi_k$ 是基函数，$\theta_k$ 是其系数。若基函数是 $1,u,u^2$，�
 
 ##### 双残差结构
 
-双残差堆叠及单 block 的完整原始架构见 [N-BEATS 原论文 Fig. 1](https://arxiv.org/pdf/1905.10437v4#page=3)
+![N-BEATS 基础 block 与双残差堆叠架构](https://arxiv.org/html/1905.10437v4/NBEATS-FinalDiagram.png)
 
 一个 block 接收当前历史残差 $x_\ell\in\mathbb R^L$，先用多层全连接网络将其编码为隐藏向量 $h_\ell$，再通过两组不同的线性层生成回溯系数 $\theta_\ell^b$ 与预测系数 $\theta_\ell^f$。两组基矩阵分别把系数映射到历史和未来的时间轴
 

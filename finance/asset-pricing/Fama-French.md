@@ -1,6 +1,7 @@
 Fama–French 因子模型通过市场、规模、价值以及后续加入的盈利能力和投资风格等共同因子描述证券收益的共同变化，并检验资产平均超额收益是否可以由这些风险暴露解释。它在实际量化工作中常被用于策略风险归因、风格暴露估计及预期收益基准设计
 
-经典三因子论文 [Common risk factors in the returns on stocks and bonds, Fama and French (1993)](https://doi.org/10.1016/0304-405X%2893%2990023-5)；公开因子数据和构造定义来自 [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library.html)
+经典三因子论文 [Common risk factors in the returns on stocks and bonds, Fama and French (1993)](https://doi.org/10.1016/0304-405X%2893%2990023-5)
+公开因子数据和构造定义来自 [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library.html)
 
 ##### 三因子模型
 

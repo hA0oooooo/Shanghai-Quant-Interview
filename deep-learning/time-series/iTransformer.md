@@ -15,7 +15,7 @@ $$
 
 ![iTransformer 的变量 token 与多变量注意力](../../assets/dl-paper-itransformer.png)
 
-来源：Liu et al., [iTransformer 原文](https://arxiv.org/abs/2310.06625v4)，[作者官方架构图](https://github.com/thuml/iTransformer/blob/c2426e68ca13f74aaec08045c5c724d8ad328124/figures/architecture.png)（MIT）。对每条时间序列独立嵌入，再在变量 token 之间计算注意力
+对每条时间序列独立嵌入，再在变量 token 之间计算注意力
 
 例如三个变量均有 4 个历史值，$X\in\mathbb R^{4\times3}$，每个变量的四个值完整输入共享嵌入层；若 $D=8$，则获得 3 个隐藏 token，每个维度为 8。时间顺序编码在输入的固定位置与嵌入权重之间的对应关系中，因此无需把各个变量当成具有先后位置的时间 token 再加时间位置编码
 

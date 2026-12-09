@@ -24,7 +24,7 @@ $$
 
 ![TimesNet 的 TimesBlock 与周期二维表示](../../assets/dl-paper-timesnet.png)
 
-来源：Wu et al., [TimesNet 原文](https://arxiv.org/abs/2210.02186v3)，[作者官方架构图](https://github.com/thuml/TimesNet/blob/2b39e14cd16448e0ed94e4df81c4f5dc86f658d9/pic/timesnet.png)（MIT）。右侧解释周期内与周期间的二维局部变化
+右侧解释周期内与周期间的二维局部变化
 
 假设原序列为 $(1,2,3,4,2,3,4,5,3,4,5,6)$，周期为 4。按周期块排列为
 
