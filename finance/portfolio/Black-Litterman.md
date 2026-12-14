@@ -1,4 +1,5 @@
-[Fischer Black and Robert Litterman, Global Portfolio Optimization, 1992](https://doi.org/10.2469/faj.v48.n5.28)
+
+如果模型只对行业相对强弱有把握，直接给每只股票填一个预期收益会制造大量没有依据的判断。Black–Litterman 模型从一组基准收益出发，把研究判断写成若干线性组合，再依据判断的不确定性更新整组资产的预期收益
 
 ##### 期望收益的估计问题
 
@@ -6,7 +7,7 @@ Markowitz 优化依赖预期收益向量 $\mu$。现实中预期收益比方差�
 
 Black–Litterman（BL）不直接将预测收益视为真实期望收益，而是将某个均衡组合隐含的收益作为先验，再用投资者观点及其置信程度更新先验。没有足够可靠的新信息，不必远离该先验；有高质量的局部信息，可以只在相关资产或相对组合方向上调整收益
 
-##### 逆向优化与先验
+##### 逆向优化和先验
 
 标准均值–方差目标为
 
@@ -45,14 +46,7 @@ $$
 
 $P\in\mathbb{R}^{M\times N}$ 是观点的暴露矩阵，$q\in\mathbb{R}^M$ 是预测值，$\Omega$ 是预测误差协方差
 
-例如三个资产中，预期 A 的超额收益为 6%，同时预计 B 将跑赢 C 2%，就可以定义
-
-$$
-P=\begin{bmatrix}1&0&0\\0&1&-1\end{bmatrix},\qquad
-q=\begin{bmatrix}0.06\\0.02\end{bmatrix}
-$$
-
-第一个为绝对观点，第二个为相对观点。对于只能较好预测相对排名、无法准确预测全市场收益的截面模型，相对观点尤为自然；但仍需要将排名或分数转换为具有收益率单位的 $q$
+若某行是 $e_i^\top$，观点直接针对资产 $i$。若该行为 $e_i^\top-e_j^\top$，只指定两只资产的收益差。后者对所有资产共同平移的收益水平没有直接约束。多个模型共享输入和训练标签时，观点误差也可能相关
 
 $\Omega$ 的对角元素表示每个观点的不确定程度。两个观点来自同一预测模型或重叠资产组合时，误差通常相关，应考虑非对角元素。一个观点的收益预测误差不能仅以模型某日分数大小衡量，可在真正的时间外数据上估计和校准
 
@@ -98,48 +92,27 @@ $$
 
 修正的核心是观点给出的新信息 $q-P\pi$，再按先验与观点的相对不确定性确定修正幅度。若观点的不确定性趋于无穷大，修正趋于零；若观点噪声趋于零且约束一致，后验均值趋于满足 $P\mu=q$
 
-##### 两资产算例
+##### 单一观点的传导
 
-设两资产的均衡超额收益均为 4%，$\Sigma=0.04I$、$\tau=0.25$，因此 $S=0.01I$。观点为资产 A 跑赢 B 2%，取 $P=(1,-1)$、$q=0.02$、$\Omega=0.02$
-
-先验上的观点 $P\pi=0$，创新项为 0.02；由于 $PSP^\top=0.02$，先验与观点的不确定性在此方向上相等
+对一行观点 $p^\top$，设其误差方差为 $\omega$，均衡先验均值为 $\pi$、均值不确定性为 $S$。后验更新投影回观点方向后得到
 
 $$
-SP^\top(PSP^\top+\Omega)^{-1}
-=\begin{bmatrix}0.25\\-0.25\end{bmatrix}
+p^\top\mu_{\rm BL}-p^\top\pi=\frac{p^\top Sp}{p^\top Sp+\omega}(q-p^\top\pi)
 $$
 
-由此得到
+比例只由同一方向上的两种不确定性决定。对任意资产 $i$，它的修正量则正比于 $(Sp)_i$。未直接出现在观点中的资产，仍会因先验相关性被调整。若 $p^\top Sp>0$ 且 $\omega$ 趋近零，后验在这个方向上才趋于精确满足观点
 
-$$
-\mu_{\mathrm{BL}}
-=\begin{bmatrix}0.04\\0.04\end{bmatrix}
-+\begin{bmatrix}0.25\\-0.25\end{bmatrix}\times0.02
-=\begin{bmatrix}0.045\\0.035\end{bmatrix}
-$$
+后验均值的不确定性 $M$ 描述对参数还剩多少疑问。若未来收益在给定均值时有独立噪声且协方差为 $\Sigma$，全方差公式给出的预测协方差是 $\Sigma+M$。把 $M$ 单独交给组合优化器会遗漏未来收益本身的风险
 
-观点要求的预期相对收益为 2%，更新后只有 1%，因为模型同时信任先验和观点。若给观点更高置信度，更新后的相对收益将更接近 2%；更低置信度则更接近先验的零相对收益
-
-后验均值不确定性为
-
-$$
-M=S-SP^\top(PSP^\top+\Omega)^{-1}PS
-=\begin{bmatrix}0.0075&0.0025\\0.0025&0.0075\end{bmatrix}
-$$
-
-若再假设未来实际收益 $r\mid\mu\sim\mathcal N(\mu,\Sigma)$，则后验预测协方差为 $\Sigma+M$。这是实际收益风险与均值估计不确定性的合成，不等同于仅预测均值的不确定性 $M$。不同 BL 组合实现可能使用原风险协方差 $\Sigma$ 或预测协方差 $\Sigma+M$ 进行下一步优化，应明确这一差异
-
-##### 与机器学习预测的结合
+##### 预测观点
 
 机器学习可以产生 $q$，或者学习什么时候应相信哪个预测观点。如果将很多高度相关的模型输出当成相互独立的观点，就会重复累计同一类证据，导致后验过度自信。对于多股票截面预测，观点维数足够大时，$\Omega$ 的估计本身也有高维协方差问题
 
-ICML 2025 的 [Latent Variable Estimation in Bayesian Black-Litterman Models](https://proceedings.mlr.press/v267/lin25g.html) 将传统主观选择的观点向量和观点不确定性纳入贝叶斯模型学习，提出共享潜变量参数化和受特征影响的观点模型，在保留闭式后验的同时构造数据驱动的仓位估计。论文第 4 节对 SPDR Sector ETFs 和 Dow Jones 样本做滚动估计：100 日窗口下，前者 Markowitz 与该 BL 模型的 Sharpe 为 0.57、0.70，但最大回撤幅度分别为 36.37%、46.05%；后者 Sharpe 为 0.55、0.85，回撤幅度为 56.06%、39.92%。这些表中结果体现数据驱动观点并非在所有风险指标上同时占优，仍需检查最大回撤、换手及市场覆盖范围 [论文表 1–2](https://arxiv.org/html/2505.02185v1#S4)
+ICML 2025 的 Latent Variable Estimation in Bayesian Black-Litterman Models 将传统主观选择的观点向量和观点不确定性纳入贝叶斯模型学习，提出共享潜变量参数化和受特征影响的观点模型，在保留闭式后验的同时构造数据驱动的仓位估计。论文第 4 节对 SPDR Sector ETFs 和 Dow Jones 样本做滚动估计：100 日窗口下，前者 Markowitz 与该 BL 模型的 Sharpe 为 0.57、0.70，但最大回撤幅度分别为 36.37%、46.05%；后者 Sharpe 为 0.55、0.85，回撤幅度为 56.06%、39.92%。这些表中结果体现数据驱动观点并非在所有风险指标上同时占优，仍需检查最大回撤、换手及市场覆盖范围
 
 BL 的改进重点是使用先验正则化期望收益，而非自动产生新的收益预测信号。如果市场权重作为先验本身不适合特定策略，或历史预测误差不能代表未来，后验依旧可能有系统偏差。相较直接优化机器学习输出，BL 让预测的可靠性以显式不确定性进入组合决策，但其效果须通过一致的风险预算、交易成本和时间外验证检验
 
-##### 条件生成观点：STABLE
-
-[STABLE: Shift-Tolerant Allocation via Black–Litterman Using Conditional Diffusion Estimates, ICLR 2026](https://proceedings.iclr.cc/paper_files/paper/2026/hash/4d4dbc5c955c5d273eed12d565335068-Abstract-Conference.html) · [完整方法及附录](https://openreview.net/pdf/4e54d59de2eb19f79ac33727d0928159ae48c189.pdf)
+##### 条件生成观点 STABLE
 
 BL 可以利用预测分布而不是孤立的点预测。STABLE 使用宏观状态和个股状态作为条件，从扩散模型生成每只股票未来 $\ell$ 日收益路径。宏观输入包含市场指数、美元指数、美债期限利差、VIX 等；个股条件包含价格信息及 Kalman filter 所估计的时变宏观敏感度向量 $\beta_{i,t}$，允许同一市场状态对不同股票产生不同影响
 
@@ -171,3 +144,12 @@ $$
 ICLR 会议论文主实验在四地区的行业分散样本上使用 2013 年至 2024 年 9 月训练数据，最近测试窗截至 2025 年 3 月。表 3 的美国样本等权再平衡基线和 STABLE 年化 Sharpe 分别为 0.82、1.85，最大回撤幅度为 8.89%、7.82%；中国样本相应 Sharpe 为 $-0.70,-0.41$，最大回撤为 10.96%、8.85%。中国样本虽改善，绝对 Sharpe 仍为负。附录 A.7 将 BL 更新去掉，直接把生成观点输入 MVO，在其四地区消融中该改动造成最大的 Sharpe 下降，说明预测分布的融合机制对论文设定下的组合表现具有实质作用
 
 将生成样本协方差作为观点误差协方差是一个建模假设：路径分布的离散程度与未知真实均值的估计误差不一定相同。若生成路径数少于资产数，未经处理的样本协方差秩最多为 $k-1$，直接求逆须满足正定条件或采用额外正则机制。论文按 2025 年 3 月行业与大市值选择并剔除历史不完整股票，也需要注意固定历史股票池对回测代表性的影响。结果支持将分布预测、先验和风险优化结合的思路，而非证明该模型已在所有实际可交易股票池、成本口径下具备稳定收益
+
+
+##### References
+
+- [Fischer Black and Robert Litterman, Global Portfolio Optimization, 1992](https://doi.org/10.2469/faj.v48.n5.28)
+- [Latent Variable Estimation in Bayesian Black-Litterman Models](https://proceedings.mlr.press/v267/lin25g.html)
+- [论文表 1–2](https://arxiv.org/html/2505.02185v1#S4)
+- [STABLE: Shift-Tolerant Allocation via Black–Litterman Using Conditional Diffusion Estimates, ICLR 2026](https://proceedings.iclr.cc/paper_files/paper/2026/hash/4d4dbc5c955c5d273eed12d565335068-Abstract-Conference.html)
+- [STABLE，完整方法和附录](https://openreview.net/pdf/4e54d59de2eb19f79ac33727d0928159ae48c189.pdf)

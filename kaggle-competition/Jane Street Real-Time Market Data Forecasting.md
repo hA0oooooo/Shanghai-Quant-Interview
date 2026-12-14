@@ -1,6 +1,5 @@
-[官方赛题](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/overview/evaluation) · [数据协议](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/data)
 
-赛题要求使用匿名金融数据预测 responder_6，核心挑战是金融信号的不稳定性及低延迟实时推理。与仅在静态测试集上预测的任务相比，测试期间会逐日发布滞后的真实响应，因此在线学习是一个可实证比较的研究方向
+Jane Street 实时预测赛要求在当天逐批输出 responder_6。过去特征会不断累积，真实响应却按接口约定延迟返回。研究在线适应时，必须把“新行情已经到达”和“旧预测已经可以评分”分成两条时钟
 
 ##### 面板输入和标签回流
 
@@ -54,7 +53,7 @@ $$
 
 ##### 公开 GRU 方案
 
-[最终排名第八的公开方案](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/writeups/evgeniia-grigoreva-private-lb-8th-solution)使用日内 GRU 序列、辅助响应及每日参数更新，可从[实现仓库](https://github.com/evgeniavolkova/kagglejanestreet)进一步检查细节
+最终排名第八的公开方案使用日内 GRU 序列、辅助响应及每日参数更新，可从实现仓库进一步检查细节
 
 它将同一天的序列作为建模单元，以资产的日内历史通过 GRU 更新隐藏状态。最终组合使用三层 GRU 和一层 GRU 加两层全连接网络两种架构，各训练三个种子。浅层 GRU 版本在报告的本地验证中高约 0.001，但较深版本仍被保留用于融合。该方案尝试过 MLP、时间 Transformer、跨资产注意力及额外嵌入，未在该配置中发现满意增益
 
@@ -66,7 +65,7 @@ $$
 
 ##### 分组序列和多尺度目标的具体构建
 
-[方案的公开技术报告](https://github.com/evgeniavolkova/kagglejanestreet/blob/master/solution.md) 给出三类输入：对每个资产及当前日内位置编码，计算同时点全市场均值，并计算每个资产过去约 1000 个 time_id 的滚动均值和标准差。组合特征相对于先前输入在其本地验证中提高约 0.002。注意滚动窗口长度是观测尺度，不应直接当作真实分钟数
+方案的公开技术报告 给出三类输入：对每个资产及当前日内位置编码，计算同时点全市场均值，并计算每个资产过去约 1000 个 time_id 的滚动均值和标准差。组合特征相对于先前输入在其本地验证中提高约 0.002。注意滚动窗口长度是观测尺度，不应直接当作真实分钟数
 
 在数据整形方面，一天的某只资产可表示为 $X_{d,s}\in\mathbb R^{L_d\times F}$，其中 $L_d$ 为按合法顺序排列的日内序列长度，$F$ 为原始和人工特征数量。GRU 使用共享权重执行递推
 
@@ -100,12 +99,29 @@ $$
 
 报告中的一层 GRU 与三层 GRU 结果说明，较深架构并不自动产生更准确的市场预测。弱信号任务中，可学习的时间依赖可能集中于少数跨度，较少参数及正则化更有利于有限有效样本。对于更稀缺的资产，跨资产共享模型参数可以提高样本效率，但共享结构假定不同资产有可迁移的统计关系
 
-[另一份赛期公开记录](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/discussion/556548)也把 GRU、MLP 和按资产注意力组合，并使用滞后响应的统计量及多目标训练。它在最后 120 日进行离线与在线回放，对不同长度历史进行训练；这说明实时 pipeline、标签缓存和更新时间本身也影响实际结果
+另一份赛期公开记录也把 GRU、MLP 和按资产注意力组合，并使用滞后响应的统计量及多目标训练。它在最后 120 日进行离线与在线回放，对不同长度历史进行训练；这说明实时 pipeline、标签缓存和更新时间本身也影响实际结果
 
 若市场快速转向，在线学习有可能缩短适应时间。反之，近期样本被偶然噪声主导时，在线调整可能显著损害原模型的稳定性。更新目标与辅助任务是否冲突、学习率多大、更新数据覆盖哪些资产、是否重训练全部参数都需要独立对照。值得比较的是关闭更新、仅更新校准、更新预测头、更新共享主干等逐步改变参数量的候选方案
+
+##### 在线对照
+
+1. 固定离线检查点、特征处理和日期顺序，分别建立冻结模型、只更新输出校准和允许参数更新的副本
+2. 每次调用先按接口给出的滞后标签匹配历史记录，只有完整匹配的旧样本能用于更新。新资产没有历史时走预先规定的冷启动路径
+3. 用更新后的状态对当前批次预测，保存当时的输入、原始输出和行标识。不能等到下一日再用新模型重算昨日预测
+4. 对所有副本按同一评价权重合并平方误差，另记更新耗时、预测延迟和失败日期。若仅校准就能获得相近结果，暂时没有证据说明网络内部表示必须在线改变
 
 ##### 回放评测
 
 使用时间序列交叉验证时，验证段的整个模拟过程应与真实运行一致。保存前一日当时输入及预测，在标签正式释放后进行连接和更新，按新日逐时预测，最终汇总计分行的误差。单次离线整表计算无法保证所有滞后和状态使用符合实际输入顺序
 
 对于同一未来日期，可进一步区分训练期出现过与未出现过的 symbol_id、完整与稀疏历史、正常与极端目标能量时段，辨别性能来自可迁移模式还是模型仅记住频繁资产。对运行约束还需分别测量每日更新开销和批次推理开销，避免把较好的离线损失变成无法完成的线上提交
+
+
+##### References
+
+- [Kaggle，Jane Street Real-Time Market Data Forecasting · 官方赛题](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/overview/evaluation)
+- [Kaggle，Jane Street Real-Time Market Data Forecasting · 数据协议](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/data)
+- [Kaggle，Jane Street Real-Time Market Data Forecasting · 最终排名第八的公开方案](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/writeups/evgeniia-grigoreva-private-lb-8th-solution)
+- [evgeniavolkova/kagglejanestreet](https://github.com/evgeniavolkova/kagglejanestreet)
+- [evgeniavolkova/kagglejanestreet，solution.md](https://github.com/evgeniavolkova/kagglejanestreet/blob/master/solution.md)
+- [Kaggle，Jane Street Real-Time Market Data Forecasting · 赛期公开记录](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting/discussion/556548)

@@ -1,6 +1,5 @@
-TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis · ICLR 2023 · [论文原文](https://arxiv.org/abs/2210.02186) · [官方实现](https://github.com/thuml/Time-Series-Library)
 
-TimesNet 区别于逐点注意力和线性历史映射，它先识别历史表示中较显著的周期，将一维时间序列按不同周期重新排列成二维张量，再用二维卷积同时提取周期内部和周期之间的变化。它是通用时序 backbone，原论文不仅研究预测，还研究缺失值补全、异常检测及分类
+一段日内序列往往同时包含相邻分钟的连续变化和不同交易日相同时刻的重复形态。TimesNet 为候选周期分别构造二维排列，让局部卷积同时接触这两类邻居。周期选择由输入频谱决定，卷积负责学习如何使用这些邻居
 
 ##### 周期和频率
 
@@ -18,33 +17,23 @@ $$
 f_i\in\operatorname{TopK}(A),\qquad p_i=\left\lceil\frac{T}{f_i}\right\rceil
 $$
 
-例如历史长度为 12，如果频率 $f=3$ 的分数很大，则表示窗口内约含 3 次重复变化，对应周期长度约为 4 步。FFT 只帮助定位有强能量的候选频率；较强频率也可能来自趋势、异常点或有限窗口的频谱泄漏，并不自动意味着可预测的稳定市场周期
-
 ##### Temporal 2D-Variation
 
 ![TimesNet 的 TimesBlock 与周期二维表示](../../assets/dl-paper-timesnet.png)
 
 右侧解释周期内与周期间的二维局部变化
 
-假设原序列为 $(1,2,3,4,2,3,4,5,3,4,5,6)$，周期为 4。按周期块排列为
-
-$$
-Z=\begin{bmatrix}
-1&2&3&4\\
-2&3&4&5\\
-3&4&5&6
-\end{bmatrix}
-$$
+对从零开始的下标，周期长度为 $p$ 时把 $x_t$ 放到第 $\lfloor t/p\rfloor$ 行、第 $t\bmod p$ 列，等价地 $Z_{r,c}=x_{rp+c}$。同行相邻位置相差一步，同列相邻位置相差 $p$ 步。恢复一维顺序后要截掉补齐末行产生的位置
 
 取行方向为周期编号，列方向为周期内的相位。同一行中的相邻元素对应 intraperiod variation，例如日内第一时刻到第二时刻；同一列相邻元素对应 interperiod variation，例如不同日的同一时刻。二维卷积核同时覆盖两个轴即可提取相位内部模式、周期间基准变化及二者共同作用的局部结构。如果长度不整除周期，则在序列尾端补零后展开，卷积计算完成再去掉多余位置。一般地需要 $q_i=\lceil T/p_i\rceil$ 行，二维形状为 $[q_i,p_i,C]$
 
-在代码中为了适配 Conv2D，张量通常转成 $[B,D,q_i,p_i]$，$D$ 为隐藏表示维。[官方库 TimesNet.py](https://github.com/thuml/Time-Series-Library/blob/main/models/TimesNet.py) 的 FFT_for_Period 采用整除估计周期，即 $\lfloor T/f_i\rfloor$，再对长度进行 padding；在批量输入中以批次和通道平均确定频率索引，并保留每条序列对应的幅度作为后续融合权重。这和上文原文记号中的向上取整以及单条序列的示意有所差别。卷积的学习权重沿空间位置共享，因此可以识别反复出现的形态，不必为每一对时点单独训练参数
+在代码中为了适配 Conv2D，张量通常转成 $[B,D,q_i,p_i]$，$D$ 为隐藏表示维。官方库 TimesNet.py 的 FFT_for_Period 采用整除估计周期，即 $\lfloor T/f_i\rfloor$，再对长度进行 padding；在批量输入中以批次和通道平均确定频率索引，并保留每条序列对应的幅度作为后续融合权重。这和上文原文记号中的向上取整以及单条序列的示意有所差别。卷积的学习权重沿空间位置共享，因此可以识别反复出现的形态，不必为每一对时点单独训练参数
 
 ##### 周期长度误差
 
 周期候选受 FFT 频率分辨率限制，相邻离散频率为 $1/T$。假设真实周期接近 3.7 个时点，长度 $T=17$ 的窗口内约有 4.59 个周期，能量可能分散在 $f=4,5$ 两个频率附近，而非集中在一个整数索引。若选择 $f=5$，实际代码取 $p=\lfloor17/5\rfloor=3$，与真正周期已有 0.7 步偏差，每行的相位都会逐渐错移；原文向上取整为 4，也会逐渐出现另一方向的错位。使用更长窗口可以改善频率分辨率，但会混入更久远的市场机制，这是时序建模中频率估计方差与非平稳性的取舍
 
-以 $T=10,p=4$ 为例，padding 将其补到 12，最后一行含两个虚拟值。该行的卷积结果会受到真实数据与零填充的共同影响；即使还原时去除这两个位置，邻近真实元素的隐藏表示仍可能受 padding 影响。处理交易数据时还应区分“无观测”“零成交”“真实数值为零”三种状态，天然的零填充不自动代表市场不存在活动。使用显式掩码、等历史长度的真实交易窗口或有经济意义的日历相位特征，可以减少边缘造成的假信号
+设真实重复长度为 $p^\ast$，用整数 $p$ 折叠。第 $r$ 行同一列与理想位置相差 $r(p-p^\ast)$ 步，微小周期偏差会沿行数累积。午间休市、半日交易和停牌还可能改变一个交易日中的观测数，应先确定重复性发生在自然时间还是交易时钟上
 
 ##### TimesBlock
 
@@ -60,8 +49,6 @@ w_i&=\frac{\exp(A_{f_i})}{\sum_{j=1}^K\exp(A_{f_j})}\\
 H^{(\ell+1)}&=H^{(\ell)}+\sum_{i=1}^K w_i Z_i^{(\ell)}
 \end{aligned}
 $$
-
-例如两个周期幅度进入 Softmax 后权重为 $(0.75,0.25)$，两条分支对同一位置给出 4 和 8，融合结果为 5，再加上残差输入。频率较强的分支具有更高融合权重，实际预测过程仍由多层卷积训练得到，不是直接用 Fourier inverse transform 外推波形
 
 在长序列预测实现中，将历史先嵌入，以时间轴线性映射把长度从 $L$ 扩展到 $L+H$，再由 TimesBlock 提取这些表示的周期结构和变化，用最后 $H$ 个位置的预测结果作为输出。扩展位置由已知历史推导，不能在部署时用真实未来值替换它们
 
@@ -83,14 +70,22 @@ $$
 
 ##### 不规则形态的另一种处理
 
-并非所有可重复的市场形态都对应固定周期。一段先跌后回升的过程可能在不同交易日持续 5 分钟或 20 分钟，并具有不同幅度。固定周期的 FFT 关注频率能量和相位规律，而按形态组织时序需要允许时间尺度变形。ICLR 2024 的 [Generative Learning for Financial Time Series with Irregular and Scale-Invariant Patterns](https://www.mhchen.com/papers/FTS.Diffusion.ICLR.24.pdf)（FTS-Diffusion）研究这种区别，其目的并非直接优化预测器，而是学习金融序列的生成分布
+并非所有可重复的市场形态都对应固定周期。一段先跌后回升的过程可能在不同交易日持续 5 分钟或 20 分钟，并具有不同幅度。固定周期的 FFT 关注频率能量和相位规律，而按形态组织时序需要允许时间尺度变形。ICLR 2024 的 Generative Learning for Financial Time Series with Irregular and Scale-Invariant Patterns（FTS-Diffusion）研究这种区别，其目的并非直接优化预测器，而是学习金融序列的生成分布
 
 方法先使用引入 DTW（Dynamic Time Warping）的尺度不变子序列聚类识别形态。DTW 在比较两个序列时寻找单调时间对齐路径，使相似走势可以出现在不同持续时间。随后按形态类别用扩散网络生成片段，并通过状态演化网络学习相邻形态间的转移，将片段组合成长序列。相比独立地随机抽取历史窗口，这类结构试图保留持续性和形态转移关系。在论文 Figure 6 的追加样本实验中，以约十年真实历史为初始训练集、加入相当于一百年长度的合成序列，标普 500、Google 股票与玉米期货三个序列的下一日预测 MAPE 分别下降 17.9%、15.3%、17.4%。这些是单变量水平预测上的对照，不是方向收益或跨资产交易回测，合成数据长度也不等同于获得了更长的独立市场历史
 
 把生成模型纳入金融研究时，除了下游目标误差，还应检查收益的尾部分布、波动聚集、跨资产风险共现及市场制度变化，这些性质不能由单一的点预测精度充分验证。相比 TimesNet 通过周期重排做预测，形态生成方法更适合研究如何在有限真实历史下构造额外的可能路径；二者的目标和指标不同
 
-##### 金融场景
+##### 金融序列
 
 TimesNet 的优势来源于把真实存在的周期先验转化为二维局部结构。例如按交易时段建模流动性、成交量或已实现波动率，周期内和周期间的变化常常可以被合理解释。收益本身频谱上可能呈现较弱或不稳定的周期，FFT 的 Top-K 可能只是在噪声中选取最大值。若当天发生政策发布、午间停牌或交易制度调整，周期内的相位也可能错位
 
 因此在金融任务中，已知日历周期、简单季节模板、线性基线是重要对照。可以比较用固定交易日相位展开及自适应周期选择所得增益，检查优化是否只发生在某些月份或少数波动状态。若整体 MSE 下降，仍需要依据目标是否对应可交易收益、排名或风险管理需求进行解释
+
+
+##### References
+
+- [TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis](https://arxiv.org/abs/2210.02186)
+- [thuml/Time-Series-Library](https://github.com/thuml/Time-Series-Library)
+- [thuml/Time-Series-Library，models/TimesNet.py](https://github.com/thuml/Time-Series-Library/blob/main/models/TimesNet.py)
+- [Generative Learning for Financial Time Series with Irregular and Scale-Invariant Patterns](https://www.mhchen.com/papers/FTS.Diffusion.ICLR.24.pdf)

@@ -1,4 +1,5 @@
-原论文：[LightGBM: A Highly Efficient Gradient Boosting Decision Tree](https://proceedings.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf)
+
+LightGBM 仍然逐轮拟合一棵回归树。它改变的是寻找分裂时的数据表示、叶节点扩展顺序以及可选的行列压缩机制。比较训练速度时，要分清哪些节省来自复用统计量，哪些来自减少可供搜索的候选
 
 ##### 模型和工程目标
 
@@ -17,7 +18,7 @@ $$
 
 遍历 bin 边界，累加左侧的 $G_L,H_L$，用父节点总量减去左侧得到 $G_R,H_R$，然后比较分裂增益。这样分裂候选数与 bin 数成正比，不必遍历该特征的全部唯一观测值
 
-例如某特征有四个 bins，梯度和分别为 $(-3,-1,1,3)$，Hessian 和都为 1，$\lambda=1$。切在第二个 bin 后得到左右 $G=-4,4$，$H=2,2$，未扣新增叶惩罚的二阶损失下降为 $16/3\approx5.333$，与 [XGBoost](XGBoost.md) 中的同例一致。区别是每个 bin 在真实任务通常聚合多个原始取值，所以 bin 内部的细粒度阈值不再是候选
+设第 $b$ 个桶中的梯度和及二阶导数和为 $G_b,H_b$。只要从左到右扫描，阈值 $k$ 左侧的统计量就是 $\sum_{b\le k}(G_b,H_b)$，右侧用父节点总量相减。一次扫描就能为整列候选准备增益计算，处在同一桶内的不同取值则无法再被这列阈值分开
 
 建好父节点直方图后，如果显式统计了左节点，右节点统计可以直接得到
 
@@ -40,15 +41,13 @@ min_data_in_leaf 不能完全替代深度控制，尤其金融高频数据相邻
 
 原始类别特征没有连续值阈值的自然顺序。对一个包含 $K$ 个类别的特征，理论上所有非空两分法涉及 $2^{K-1}-1$ 个候选；若 K 较大，无法全部搜索。LightGBM 的典型类别分裂根据类别梯度统计排序，再在该顺序中寻找候选切分。对近似平方目标，可从最优叶值依赖 $G/H$ 理解这一排序：相似平均修正方向的类别可能适合同一个叶
 
-教学示例：三类别 A、B、C 的梯度和分别为 $(-6,-2,8)$，Hessian 和均为 2，$\lambda=0$。按 $G/H$ 排序为 A、B、C，分割 A 与 BC 的左右梯度为 $(-6,6)$，Hessian 为 $(2,4)$，增益 $\frac12(36/2+36/4)=13.5$；分割 AB 与 C 的增益为 $\frac12(64/4+64/2)=24$。于是 AB 合在一侧、C 单独一侧。这里类别编号无需具有大小意义，与把整数类别当连续值完全不同
-
-实际实现对高基数和低频类别还使用类别组数限制及平滑等条件，具体取决于 max_cat_threshold、min_data_per_group、cat_smooth、cat_l2 等设定 [LightGBM Advanced Topics](https://lightgbm.readthedocs.io/en/latest/Advanced-Topics.html#categorical-feature-support)。资产 ID 若原样作为整数特征可能导致按任意编号阈值分裂；标记为类别则允许基于统计规律分组，但仍可能记忆资产历史均值，无法自动泛化至新上市资产或资产结构变化
+实际实现对高基数和低频类别还使用类别组数限制及平滑等条件，具体取决于 max_cat_threshold、min_data_per_group、cat_smooth、cat_l2 等设定 LightGBM Advanced Topics。资产 ID 若原样作为整数特征可能导致按任意编号阈值分裂；标记为类别则允许基于统计规律分组，但仍可能记忆资产历史均值，无法自动泛化至新上市资产或资产结构变化
 
 ##### GOSS
 
 在当前提升轮次，大绝对梯度的样本代表当前预测需要较大的一阶修正，原论文据此优先保留大梯度样本，再从剩余的小梯度样本中随机选取一部分。保留大梯度样本但丢弃过多低梯度样本，会使估计的分裂统计偏向难例，因此随机入选的低梯度样本需要按抽样比例放大贡献
 
-假设有 100 个样本，取绝对梯度最大的 20 个全部保留，再从剩余 80 个中等概率抽取 20 个。每个低梯度样本入选概率为 $20/80=1/4$，其统计贡献乘 4。若以总体比例表示 $a=0.2,b=0.2$，修正因子为 $(1-a)/b=4$
+若低梯度组的每个样本以概率 $p$ 入选，指标 $I_i$ 满足 $E[I_i g_i/p\mid g_i]=g_i$。这说明逆概率修正可以恢复梯度和的期望。分裂增益含有平方与比值，随后还要在候选中取最大值，所以不能由此推出每次选中的分裂都和全样本一致
 
 更一般地，原论文用这类重加权近似整体样本的分裂增益，大梯度样本全部使用，低梯度样本总量由抽样权重恢复。虽然梯度和等线性统计可具有抽样无偏性质，但分裂得分包含平方和除法且还需从多个候选取最大值，不能直接宣称最后选出的分裂对全量算法无偏或完全相同
 
@@ -58,13 +57,11 @@ GOSS 与随机森林的均匀行采样不同，其保留规则动态依赖当前
 
 高维稀疏数据常包含互斥特征：若变量 $A$ 非零，则变量 $B$ 通常为零，反之亦然。典型场景是有许多 one-hot 类别列。若它们原本分别占用一个直方图，可以在互不冲突的条件下合并到同一 bundle，并为各特征的非零 bin 分配不相交的编号区间
 
-教学示例：$A$ 的非零 bin 编号为 1、2，$B$ 的非零 bin 编号也为 1、2。可保留 $A$ 的编号，让 $B$ 的非零 bin 编号加 2。于是合并变量的 1、2 代表 $A$ 非零，3、4 代表 $B$ 非零，0 代表两者都为零。当严格互斥时，这种映射可以在合并直方图中恢复原特征的分裂统计
-
 问题是哪些特征可以放进同一 bundle。原论文将潜在冲突联系到图着色：特征为节点，可能同时非零的特征形成冲突边，再用近似贪心方案分组。允许少量冲突时可能带来信息近似，不应任意合并大量同时非零的特征
 
 EFB 不是 PCA，不寻找低维线性组合；它也不是针对高度相关的稠密特征的通用降维。其速度优势主要依赖稀疏和互斥结构，对几百个持续非零的量价数值因子，实际收益往往没有大规模 one-hot 表格任务那么明显
 
-##### 资料表示与推理开销
+##### 资料表示和推理开销
 
 直方图算法在训练开始时把连续特征映射为离散 bin，后续梯度、Hessian 每轮变化，而 bin 映射在该数据构造阶段固定，因此多个训练轮次可以复用。对含 1000 万行、300 个特征的密集矩阵，原始 float32 元素需要约 12 GB；若每个特征只需 256 个 bin、用理想单字节存储 bin ID，则纯 bin 元素约为 3 GB。实际 LightGBM Dataset 的内存还包含原数据持有方式、特征元信息、线程直方图缓存以及模型状态，不能将这个教学计算当成真实峰值内存
 
@@ -78,4 +75,10 @@ LightGBM 的输入可包含类别变量、数值特征和缺失值，类别编�
 
 在大规模面板矩阵上，分箱、直方图减法和多线程训练使提升树具备良好的工程速度，较适合作为初始基准及特征消融。预测阶段森林的复杂度取决于树数量和实际路径；若比赛或线上策略具有严格延迟限制，应按真实样本批量大小、数据转换、特征构造和整个推理链路测量，而非仅比较库内部的 predict 时间
 
-参考：[LightGBM Features](https://lightgbm.readthedocs.io/en/latest/Features.html)、[Parameters](https://lightgbm.readthedocs.io/en/latest/Parameters.html)
+
+##### References
+
+- [LightGBM: A Highly Efficient Gradient Boosting Decision Tree](https://proceedings.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf)
+- [LightGBM Advanced Topics](https://lightgbm.readthedocs.io/en/latest/Advanced-Topics.html#categorical-feature-support)
+- [LightGBM Features](https://lightgbm.readthedocs.io/en/latest/Features.html)
+- [LightGBM，Parameters](https://lightgbm.readthedocs.io/en/latest/Parameters.html)

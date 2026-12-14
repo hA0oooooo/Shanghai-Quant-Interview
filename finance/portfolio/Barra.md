@@ -1,4 +1,5 @@
-[MSCI Barra China Equity Model (CNE5) Factsheet](https://www.msci.com/documents/10199/242721/Barra_China_Equity_Model_CNE5.pdf/2935796a-0a80-4050-934a-12966d1e2518) · [MSCI China Local Equity Factor Model Factsheet](https://www.msci.com/downloads/web/msci-com/data-and-analytics/factor-investing/equity-factor-models/MSCI%20China%20Local%20Equity%20Factor%20Model-Factsheet_English.pdf)
+
+Barra 股票风险模型把个股风险拆成共同因子冲击和特异波动。今天的股票暴露描述组合持有什么风险，下一期实现的截面收益用来估计哪些风险得到了回报。用过去多期的估计结果才能形成面向未来的风险预测
 
 ##### 模型作用
 
@@ -18,7 +19,7 @@ Barra 是一系列面向投资组合风险分析的多因子模型。核心不�
 | All China | MSCI 中国全市场风险分析产品，2023 年公开材料中结合 CNE5 与 CXE1 支持境内外市场联合分析 |
 | MSCI China Local Equity Factor Model | 新一代中国境内股票模型，强调本地行业分类、PIT 基本面数据、新风格构造，并提供面向不同期限的风险模型 |
 
-CHE2 可见[官方模型资料](https://www.msci.com/documents/10199/ef7986e4-2d14-4dc7-81fc-6ff0f14bd73b)；CNE5 的更替关系可见[2012 年 MSCI 发布资料](https://www.msci.com/downloads/documents/press-releases/media-room/0b7d7b9d-34d3-4d20-9f37-b1b41d976f6f.pdf)；国际及全市场模型的范围可见 [MSCI 2023 年深圳分析研讨会资料](https://www.msci.com/documents/1296102/41604730/MSCI%2BShenzhen%2BAnalytics%2BSeminar_November%2B29%2C%2B2023.pdf/)
+CHE2 可见官方模型资料；CNE5 的更替关系可见2012 年 MSCI 发布资料；国际及全市场模型的范围
 
 CNE5 常见十个风格维度为 Beta、Momentum、Size、Earnings Yield、Residual Volatility、Growth、Book-to-Price、Leverage、Liquidity 和 Non-linear Size。相对于 CHE2，CNE5 的 Value 被细化为盈利收益率和账面市值比，增加的维度也将市场敏感度、剩余波动率和非线性规模效应区分开
 
@@ -53,16 +54,17 @@ $$
 
 $\varepsilon$ 为不能被既定共同因子解释的特异收益，不等同于确定可交易的 Alpha；它包含个股消息、遗漏风险、估计误差和噪声
 
-##### 截面因子收益的例子
+##### 行业系数的识别
 
-假设只有三只资产，当前已知的标准化 Size 暴露为 $x=(-1,0,1)$，下一期已实现收益为 $(1\%,2\%,5\%)$。仅考虑市场截距和这一个风格因子，所有资产等权，根据一元回归可计算
+若每只股票恰属一个行业，全部行业哑变量相加就是市场常数列。给市场收益加上 $c$、给所有行业收益减去 $c$，每只股票的拟合值保持不变。可约束行业收益的加权和为零，把对应的共同部分归给市场项
+
+设约束写作 $A^\top f=0$，则同时求解因子收益和乘子
 
 $$
-f_{\rm market}=\bar r=\frac83\%,\qquad
-f_{\rm Size}=\frac{\sum_i x_i(r_i-\bar r)}{\sum_i x_i^2}=2\%
+\begin{bmatrix}B^\top WB&A\\A^\top&0\end{bmatrix}\begin{bmatrix}f\\\lambda\end{bmatrix}=\begin{bmatrix}B^\top Wr\\0\end{bmatrix}
 $$
 
-三资产回归预测分别为约 $(0.667\%,2.667\%,4.667\%)$，残差 $(0.333\%,-0.667\%,0.333\%)$ 的和为零，与 Size 暴露内积也为零。这个教学例说明因子收益是控制其他载荷后，单位暴露对应的截面实现收益差异，而不是直接将大盘股实际收益求平均。市场因子与完备行业因子共同存在时，需要前述约束来唯一识别两者；如果再加入高度共线的风格载荷，截面回归方差还会增大
+约束负责确定分解口径。比较不同版本的行业收益时，要先核对行业分类、权重和识别约束。上式给出一般受限回归形式，具体实现取决于模型版本
 
 每一期都使用当时已知的暴露，并重复估计新的因子收益，才形成能用于协方差估计的因子收益时间序列。过去某风格因子刚刚获得正收益并不意味着未来继续为正；用 Barra 控制风险和用风格因子预估 alpha 是两个任务。对构造股票特征和预期因子溢价的统计分析见 [风格因子](../factors/风格因子.md) 与 [Fama-MacBeth](../factors/Fama-MacBeth.md)
 
@@ -83,15 +85,7 @@ $$
 =b_p^\top F b_p+w^\top D w
 $$
 
-假设两股票只有两个因子暴露
-
-$$
-B=\begin{bmatrix}1.2&1\\0.8&-1\end{bmatrix},
-\quad F=\begin{bmatrix}0.04&0\\0&0.01\end{bmatrix},
-\quad D=\begin{bmatrix}0.01&0\\0&0.0225\end{bmatrix}
-$$
-
-资金净敞口为零的示例组合 $w=(0.5,-0.5)^\top$ 的净资金权重为零，但其因子暴露为 $(0.2,1)^\top$，并未实现两个因子的 Beta 中性。因子方差为 $0.2^2\times0.04+1^2\times0.01=0.0116$，特异方差为 $0.25(0.01+0.0225)=0.008125$，总方差为 0.019725，同一收益周期内波动率约为 14.04%。这里第一列可理解为市场 Beta 型连续暴露，而不是固定为 1 的市场截距因子
+实际评估先把股票权重映射成因子暴露，再计算共同方差和个股残差方差。跟踪指数时把输入改为相对基准权重。即使所有主动因子暴露都归零，集中持有少数股票产生的特异风险仍可能很大
 
 ##### 组合应用
 
@@ -100,3 +94,12 @@ $$
 风险控制与信号中性化不同。将模型分数残差化得到截面上与风格变量正交的信号，并不保证经过排名、选股、权重上限和交易约束后，最终组合仍保持相同的中性暴露
 
 Barra 风险模型的价值在于解释和维度压缩，但因子列表、行业定义、特异风险近似及历史协方差仍需要检验。市场结构突然改变、交易拥挤、流动性不足时，历史因子协方差可能低估共同尾部损失；模型输出是条件风险预测，不能代替压力测试或认为残差独立这一近似必然成立
+
+
+##### References
+
+- [MSCI，Barra China Equity Model (CNE5)](https://www.msci.com/documents/10199/242721/Barra_China_Equity_Model_CNE5.pdf/2935796a-0a80-4050-934a-12966d1e2518)
+- [MSCI China Local Equity Factor Model Factsheet](https://www.msci.com/downloads/web/msci-com/data-and-analytics/factor-investing/equity-factor-models/MSCI%20China%20Local%20Equity%20Factor%20Model-Factsheet_English.pdf)
+- [MSCI，Barra China Equity Model](https://www.msci.com/documents/10199/ef7986e4-2d14-4dc7-81fc-6ff0f14bd73b)
+- [2012 年 MSCI 发布资料](https://www.msci.com/downloads/documents/press-releases/media-room/0b7d7b9d-34d3-4d20-9f37-b1b41d976f6f.pdf)
+- [MSCI 2023 年深圳分析研讨会资料](https://www.msci.com/documents/1296102/41604730/MSCI%2BShenzhen%2BAnalytics%2BSeminar_November%2B29%2C%2B2023.pdf/)

@@ -1,8 +1,7 @@
-[官方赛题与指标](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/overview/evaluation) · [盘口数据说明](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/249752)
 
-本赛题要求利用一段十分钟的高频盘口和成交信息，预测下一段十分钟的股票已实现波动率。金融资产的波动大小与方向有不同统计特性：日内价格上涨和下跌的方向很难准确预测，但市场活跃度具有一定的持续性，高波动时期随后仍可能高波动。构造以历史波动、成交强度及跨资产市场状态为核心的特征往往比无差别提高模型容量更有价值
+Optiver 已实现波动率竞赛用前十分钟的报价和成交预测下一个十分钟的波动大小。即使价格变化的方向近似不可预测，一段集中的大幅变化仍可能延续。赛题使用相对误差，低波动样本对训练的影响因此取决于分母
 
-##### 盘口与成交数据
+##### 盘口和成交数据
 
 每个 time_id 对应一个共同的二十分钟时间窗，所有 stock_id 在该编号下的盘口及成交观察对齐。前十分钟提供特征，后十分钟生成目标，二者不重叠。主办方明确 time_id 被打乱，数字大小不能直接当作时间先后顺序
 
@@ -12,8 +11,6 @@ $$
 p_{\mathrm{wap}}=\frac{bq_a+aq_b}{q_a+q_b}
 =\frac{a+b}{2}+\frac{a-b}{2}\frac{q_b-q_a}{q_b+q_a}
 $$
-
-例如买一 99.99、卖一 100.01、买量 300、卖量 100，中点为 100，失衡比例为 0.5，WAP 为 100.005。买侧相对拥挤使加权价格偏向卖一。该价格是盘口状态的统计代理，即时主动买入的真实执行价仍取决于卖价和可用深度
 
 盘口更新时间不规则，计算特征前要区分“某股该秒没有新更新”与“完全缺失的盘口”。前者可在实际可用的信息边界下延续已知报价；后者可能源自停顿等异常状态，需要显式覆盖指标。成交数据没有更新时也不代表没有可见盘口。主办方选择 WAP 作为超短期波动基础，是因为不频繁成交的资产仍可能有报价，其估值变化可以由盘口反映
 
@@ -56,6 +53,8 @@ $$
 
 RMSPE 的最优常数偏向较小波动水平。因此某个模型在高波动时段低估较多，仍有可能取得较好的总体分数。风险管理场景通常还需独立检查高波动区间的误差和低预测覆盖
 
+对所有正标签，常数最优解也可视为用 $v_i^{-2}$ 作权重的波动率平均。由于 $v$ 与 $v^{-2}$ 反向变化，它不高于算术均值。若先拟合对数波动率再直接取指数，平方对数损失对应的是几何中心，两者通常不同。判断变换是否有益，应固定验证窗口，恢复原单位后按 RMSPE 比较
+
 ##### 特征工程
 
 历史已实现波动率是自然基线，过去十分钟与未来十分钟之间可能存在局部持续性。不同跨度提供不同背景
@@ -74,17 +73,15 @@ RMSPE 的最优常数偏向较小波动水平。因此某个模型在高波动�
 
 ##### 近邻市场状态
 
-[公开近邻方案](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/274970)的一个可迁移思路是根据同期多只股票的可见波动和成交信息寻找相似市场状态，再聚合邻居的统计量。设一个历史市场状态为 $s_t=(v_{t,1},\dots,v_{t,N})$，可以在特征尺度对齐后按距离选择 $k$ 个邻居，把邻居中某资产的已知统计量转化为条件化背景
+公开近邻方案的一个可迁移思路是根据同期多只股票的可见波动和成交信息寻找相似市场状态，再聚合邻居的统计量。设一个历史市场状态为 $s_t=(v_{t,1},\dots,v_{t,N})$，可以在特征尺度对齐后按距离选择 $k$ 个邻居，把邻居中某资产的已知统计量转化为条件化背景
 
 $$
 z_{t,a}=\frac1k\sum_{u\in N_k(t)}v_{u,a}
 $$
 
-例如当前两只资产的 RV 状态为 $(1,2)$，历史状态 $(1.1,2.1)$ 和 $(2,4)$ 到当前的欧氏距离约为 0.141 和 2.236，第一种情况更相似。若每只股票的历史波动量级差别很大，不先按训练统计量定标将使高波动股票主导距离。缺失很多的候选也可能因重叠资产少而产生不稳定的距离
-
 这类方法的关键在于信息边界。评估逐时部署时，近邻检索库应只包含当前之前已到达的市场状态；若聚合内容含有历史标签，需要确保该标签也已成熟。把未来窗口放入整个近邻数据库，即使不直接读未来标签，仍改变了真实决策条件。因此学习价值主要来自可因果部署的市场相似性，而不是匿名时间编号及其他比赛特有信息
 
-[赛后消融](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/302626)对单一 LightGBM 的不同近邻特征做了补充比较
+赛后消融对单一 LightGBM 的不同近邻特征做了补充比较
 
 | GroupKFold 下的输入 | RMSPE |
 | --- | ---: |
@@ -95,9 +92,11 @@ $$
 
 这些是原方案作者通过赛后提交得到的对照结果。其更高分配置还使用了比赛特定数据线索，不能把完整方案的全部收益都归为普遍可用的市场状态建模能力。此处保留不依赖该类线索的近邻消融，便于了解特征多样性的作用。真实逐时预测仍需按历史可用数据重新验证
 
+检查近邻方案时要追踪邻居集合的构造时间。用同一已知窗口内其他股票的成交状态刻画共同冲击，和拿未来十分钟的标签参与近邻平均，所需的信息边界完全不同。离线按完整测试批次建立的相似图，也未必能迁移到每次只收到一个时点的接口
+
 ##### 两个近邻搜索轴
 
-第一名[赛后技术复盘](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/302626)对比了多种时间和资产方向的近邻，原始方案并非只用一组 Euclidean neighbors。对历史 RV 矩阵 $V\in\mathbb R^{T\times N}$，行 $V[t,:]$ 是市场截面，列 $V[:,i]$ 是某资产的已观测波动历史
+第一名赛后技术复盘对比了多种时间和资产方向的近邻，原始方案并非只用一组 Euclidean neighbors。对历史 RV 矩阵 $V\in\mathbb R^{T\times N}$，行 $V[t,:]$ 是市场截面，列 $V[:,i]$ 是某资产的已观测波动历史
 
 时间轴近邻把当前市场截面与历史截面比较，例如
 
@@ -119,7 +118,7 @@ $$
 
 在固定交易系统中，任何距离的标准化、协方差和邻居库都应依据历史可得数据建立。竞赛中一次性可访问的特征集合可能允许不同的离线构造协议，不能把这些便利视为真实线上可用的条件
 
-##### 特征多样性与模型复杂度
+##### 特征多样性和模型复杂度
 
 作者的赛后复盘指出完整融合达到 0.19545 RMSPE，而一份使用完整近邻线索及相应时间分割的单 LightGBM 为 0.19699。两者的绝对差距是 0.00154；相对后者仅约 0.78%。与前面同一 GroupKFold 设置下从基础特征 0.22492 改为加入波动和成交近邻后的 0.20367 相比，该近邻特征增量约 9.45%，但两个比较并非共享完全相同的配置，不能合并为严格归因实验
 
@@ -129,7 +128,7 @@ $$
 
 ##### 目标变换
 
-[另一份公开高排名方案](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/writeups/pksha-life-is-volatile-tentative-3rd-place-solutio)使用 LightGBM 与 ANN stacking，并将目标改为下一窗口 RV 与当前已实现波动率的比值
+另一份公开高排名方案使用 LightGBM 与 ANN stacking，并将目标改为下一窗口 RV 与当前已实现波动率的比值
 
 $$
 k_t=\frac{v_{t+1}}{v_t},\qquad \hat v_{t+1}=v_t\hat k_t,\qquad v_t>0
@@ -151,3 +150,12 @@ $$
 time_id 被匿名打乱，按编号顺序切分不能保证时间外验证。至少应将相同 time_id 的所有股票分配到同一集合，避免训练端与验证端共享市场状态。对具备真实时间标识的研究数据，则应使用时间留出或滚动验证，更接近市场部署
 
 模型对所有资产共享参数，可以提高稀疏资产的样本效率，但某些股票的成交深度、波动尺度和价格机制不同。应按资产、历史 RV 分位和市场波动时期报告误差，避免较低总体 RMSPE 掩盖高波动区的系统低估。波动预测在交易实践中的用途包括风险预算、头寸规模及衍生品定价，实际决策还需结合成交成本和预测误差的不对称影响
+
+
+##### References
+
+- [Kaggle，Optiver Realized Volatility Prediction · 官方赛题与指标](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/overview/evaluation)
+- [Kaggle，Optiver Realized Volatility Prediction · 盘口数据说明](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/249752)
+- [Kaggle，Optiver Realized Volatility Prediction · 公开近邻方案](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/274970)
+- [Kaggle，Optiver Realized Volatility Prediction · 赛后消融](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/discussion/302626)
+- [Kaggle，Optiver Realized Volatility Prediction · 公开高排名方案](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction/writeups/pksha-life-is-volatile-tentative-3rd-place-solutio)
