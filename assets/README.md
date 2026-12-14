@@ -1,8 +1,8 @@
 # Assets
 
-仅收录有助于理解机制的论文图表、作者官方架构图及正式教材图示。所有图片均来自原始公开资料，不使用自行绘制的示意图；图中公式、坐标与图例保留原样，必要时仅裁取完整图表或转换为白底 PNG
+按主题索引正文所用的模型架构、金融图表和交易示意图，记录原始出处、图号及复用条件。本地图片可供多篇笔记共用，在线原图单独列出，显示时需要网络连接
 
-##### 模型与训练
+##### 模型架构
 
 | 图表 | 原始资料 | 许可或复用说明 |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 | [iTransformer](dl-paper-itransformer.png) | Liu et al., [作者官方架构图](https://github.com/thuml/iTransformer/blob/c2426e68ca13f74aaec08045c5c724d8ad328124/figures/architecture.png) | MIT |
 | [TimesNet](dl-paper-timesnet.png) | Wu et al., [作者官方架构图](https://github.com/thuml/TimesNet/blob/2b39e14cd16448e0ed94e4df81c4f5dc86f658d9/pic/timesnet.png) | MIT |
 
-##### 金融与交易
+##### 金融图表
 
 | 图表 | 原始资料 | 许可或复用说明 |
 | --- | --- | --- |
@@ -26,7 +26,7 @@
 | [CAST 预测及控制结构](trading-cast-architecture.png) | Peng、Khushi、Poon，[作者官方架构图](https://github.com/FanBroWell/CAST/blob/2d0ff46104611a47940be11db73717a663a0457a/figures/architecture.png)，© 2026 Yu Peng, Matloob Khushi, and Josiah Poon | Apache-2.0，原文件保留 |
 | [Qlib 工作流](coding-qlib-framework.png) | Microsoft Qlib, [官方架构图](https://github.com/microsoft/qlib/blob/54355232463878d2eebb91fe0ee5fa7fa1f5976c/docs/_static/img/framework.png) | MIT |
 
-##### 官方原图在线嵌入
+##### 在线原图
 
 以下图表由原论文或作者官方仓库托管，Markdown 中直接嵌入图像地址，未将图像文件复制至本仓库。这些图片需联网加载，不提供离线副本
 

@@ -1,10 +1,10 @@
 # 量化竞赛研究
 
-通过公开赛事学习金融数据组织、目标函数、特征工程、时间外验证和模型设计，按赛事独立整理规则、公开实现和实验证据
+按赛事整理金融预测任务。每篇从预测时点能够取得的数据出发，说明评分规则如何影响标签、特征和验证设计，再结合公开实现分析推理流程和实验结果的可比范围
 
 | 赛事 | 主要研究问题 |
 | --- | --- |
-| [2026年量化交易研究大赛](2026年量化交易研究大赛.md) | 加权零均值 R 方、PanelNet、多任务学习、时间验证、模型融合 |
+| [2026年量化交易研究大赛](2026年量化交易研究大赛.md) | 加权零均值 R 方、分段验证、PanelNet 多目标监督、权重平滑和在线融合 |
 | [Jane Street Real-Time Market Data Forecasting](Jane%20Street%20Real-Time%20Market%20Data%20Forecasting.md) | 延迟标签、序列模型、实时参数更新 |
 | [Jane Street Market Prediction](Jane%20Street%20Market%20Prediction.md) | 交易效用、Supervised Autoencoder、时间序列交叉验证 |
 | [Ubiquant Market Prediction](Ubiquant%20Market%20Prediction.md) | 截面 Pearson、市场状态、LightGBM 与 TabNet |
